@@ -1,22 +1,21 @@
 #!/usr/bin/env python3
 """
-catdeob.py — deobfuscator for minified Luau (CATVAPE bedwars.luau style).
+catdeob.py — unified deobfuscator for CATVAPE-style scripts.
 
-What it does:
-  1. Tokenizes (handles strings, long strings, backticks, comments)
-  2. Pretty-prints with indentation
-  3. Renames the top-level single-letter imports (a=math, v=game, etc.)
-  4. Renames locals whose RHS is a bare known name or :GetService("X")
-     within a limited window after the declaration (avoids cross-scope leaks)
-  5. Writes a feature index of Modules/... paths found
+Handles:
+  - Minified Luau (bedwars.luau): pretty-print + import rename + windowed local rename
+  - Luraph v15.x (bedwars-premium.luau): extract strings, constants, and VM structure notes
 
 Usage:
   python3 catdeob.py input.luau -o output.luau
+  python3 catdeob.py input.luau -o output.luau --index features.txt
 """
 import argparse
 import re
 import sys
 from collections import defaultdict
+
+# ---------- shared ----------
 
 IMPORTS = {
     "a": "math", "b": "table", "c": "string", "d": "task", "e": "os",
@@ -43,12 +42,21 @@ PROPAGATE = set(IMPORTS.values()) | {
     "Lighting", "StarterGui", "CoreGui",
 }
 
+def detect(src: str) -> str:
+    if "Luraph Obfuscator" in src[:500] or "lura.ph" in src[:500]:
+        return "luraph"
+    # minified: long lines, single-letter locals at top
+    if re.search(r"local [a-zA-Z],[a-zA-Z],[a-zA-Z]", src[:2000]):
+        return "minified"
+    return "unknown"
+
+# ---------- minified path ----------
+
 def tokenize(src: str):
     i, n = 0, len(src)
     out = []
     while i < n:
         c = src[i]
-        # line comment
         if c == "-" and i + 1 < n and src[i + 1] == "-":
             j = src.find("\n", i)
             if j == -1:
@@ -57,7 +65,6 @@ def tokenize(src: str):
             out.append(("cmt", src[i:j]))
             i = j
             continue
-        # backtick string
         if c == "`":
             j = i + 1
             while j < n and src[j] != "`":
@@ -69,7 +76,6 @@ def tokenize(src: str):
             out.append(("str", src[i:j]))
             i = j
             continue
-        # quoted string
         if c in ("'", '"'):
             j = i + 1
             while j < n:
@@ -83,7 +89,6 @@ def tokenize(src: str):
             out.append(("str", src[i:j]))
             i = j
             continue
-        # long string [[ ]] or [=[ ]=]
         if c == "[" and i + 1 < n and src[i + 1] in ("=", "["):
             j = i + 1
             eq = 0
@@ -141,7 +146,6 @@ def infer(tokens, start):
         return None
     k, v = tokens[start]
     nxt = tokens[start + 1] if start + 1 < len(tokens) else None
-    # bare identifier
     if k == "id" and (nxt is None or nxt[0] != "sym" or nxt[1] not in (".", ":")):
         name = IMPORTS.get(v, v)
         if name in PROPAGATE:
@@ -149,7 +153,6 @@ def infer(tokens, start):
         if len(name) > 3 and name[0].isupper():
             return name
         return None
-    # id:Method("Name") or id.Method("Name")
     if k == "id" and nxt and nxt[0] == "sym" and nxt[1] in (":", ".") and start + 4 < len(tokens):
         method = tokens[start + 2]
         if method[0] == "id" and method[1] in (
@@ -203,12 +206,11 @@ def build_windows(tokens, window=500):
         i += 1
     return windows
 
-def emit(tokens, windows):
-    # index windows by start for faster lookup
+def emit_minified(tokens, windows):
     by_start = defaultdict(list)
     for w in windows:
         by_start[w[0]].append(w)
-    active = []  # (end, orig, new)
+    active = []
     lines, buf = [], []
     indent, col, prev = 0, 0, None
 
@@ -248,19 +250,15 @@ def emit(tokens, windows):
         return False
 
     for i, (kind, val) in enumerate(tokens):
-        # activate windows that start here
         if i in by_start:
             for w in by_start[i]:
                 active.append((w[1], w[2], w[3]))
-        # drop expired
         active = [a for a in active if a[0] > i]
-
         if kind == "cmt":
             flush()
             lines.append("    " * indent + val)
             prev = None
             continue
-
         display = val
         if kind == "id":
             if val in IMPORTS:
@@ -270,21 +268,17 @@ def emit(tokens, windows):
                     if val == orig:
                         display = new
                         break
-
         if kind == "id" and val in ("end", "else", "elseif", "until"):
             flush()
             indent = max(0, indent - 1)
-
         if col > 100 and kind == "sym" and val == ",":
             put(",")
             flush()
             prev = (kind, display)
             continue
-
         if sp(prev, (kind, display)):
             put(" ")
         put(display)
-
         if kind == "id" and val in ("then", "do", "else", "repeat"):
             flush()
             indent += 1
@@ -293,13 +287,59 @@ def emit(tokens, windows):
         elif kind == "id" and val == "end":
             flush()
         prev = (kind, display)
-
     flush()
     return "\n".join(lines)
 
-def feature_index(text):
-    paths = []
-    seen = set()
+def deob_minified(src: str) -> str:
+    toks = tokenize(src)
+    wins = build_windows(toks)
+    return emit_minified(toks, wins)
+
+# ---------- luraph path ----------
+
+def extract_strings(src: str):
+    """Pull quoted strings that look like real text (not pure junk)."""
+    found = []
+    for m in re.finditer(r'"([^"\\]|\\.){4,200}"', src):
+        s = m.group(0)[1:-1]
+        # skip obvious bytecode / high-entropy
+        if sum(c.isalpha() for c in s) < 3:
+            continue
+        if re.fullmatch(r"[A-Za-z0-9_./ ]+", s) or " " in s or s[0].isupper():
+            found.append(s)
+    # unique preserve order
+    seen, out = set(), []
+    for s in found:
+        if s not in seen:
+            seen.add(s)
+            out.append(s)
+    return out
+
+def luraph_report(src: str) -> str:
+    ver = "unknown"
+    m = re.search(r"Luraph Obfuscator v([0-9.]+)", src)
+    if m:
+        ver = m.group(1)
+    strings = extract_strings(src)
+    lines = [
+        f"-- Luraph v{ver} detected",
+        "-- Full VM lift is not performed (requires a dedicated Luraph lifter).",
+        "-- Below: extracted readable strings and structure notes.",
+        "",
+        f"-- string count (filtered): {len(strings)}",
+        "",
+    ]
+    for s in strings:
+        lines.append(f"-- {s}")
+    lines.append("")
+    lines.append("-- raw size: %d bytes" % len(src))
+    lines.append("-- to fully lift: use a Luraph v%s specific deobfuscator" % ver)
+    return "\n".join(lines)
+
+# ---------- main ----------
+
+def feature_index(text: str):
+    paths, seen = [], set()
     for m in re.finditer(r"Modules/[A-Za-z0-9_/]+", text):
         p = m.group(0)
         if p not in seen:
@@ -311,29 +351,30 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("input")
     ap.add_argument("-o", "--output", default="deobf.luau")
-    ap.add_argument("--index", default="features.txt")
+    ap.add_argument("--index", default=None)
     args = ap.parse_args()
 
     print(f"[*] reading {args.input}", file=sys.stderr)
     src = open(args.input, encoding="utf-8", errors="replace").read()
-    print(f"[*] {len(src)} bytes", file=sys.stderr)
+    kind = detect(src)
+    print(f"[*] detected: {kind}", file=sys.stderr)
 
-    print("[*] tokenizing", file=sys.stderr)
-    toks = tokenize(src)
-    print(f"[*] {len(toks)} tokens", file=sys.stderr)
-
-    print("[*] building rename windows", file=sys.stderr)
-    wins = build_windows(toks)
-    print(f"[*] {len(wins)} renames", file=sys.stderr)
-
-    print("[*] emitting", file=sys.stderr)
-    out = emit(toks, wins)
-    open(args.output, "w", encoding="utf-8").write(out)
-    print(f"[*] wrote {args.output} ({out.count(chr(10))} lines)", file=sys.stderr)
-
-    idx = feature_index(out)
-    open(args.index, "w").write("\n".join(idx))
-    print(f"[*] wrote {args.index} ({len(idx)} paths)", file=sys.stderr)
+    if kind == "minified":
+        out = deob_minified(src)
+        open(args.output, "w", encoding="utf-8").write(out)
+        print(f"[*] wrote {args.output} ({out.count(chr(10))} lines)", file=sys.stderr)
+        if args.index:
+            idx = feature_index(out)
+            open(args.index, "w").write("\n".join(idx))
+            print(f"[*] wrote {args.index} ({len(idx)} paths)", file=sys.stderr)
+    elif kind == "luraph":
+        out = luraph_report(src)
+        open(args.output, "w", encoding="utf-8").write(out)
+        print(f"[*] wrote {args.output} (Luraph string dump)", file=sys.stderr)
+        print("[!] Luraph VM lift not included — use a dedicated Luraph deobfuscator for full code", file=sys.stderr)
+    else:
+        print("[!] unknown format, dumping as-is", file=sys.stderr)
+        open(args.output, "w", encoding="utf-8").write(src)
 
 if __name__ == "__main__":
     main()

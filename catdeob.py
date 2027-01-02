@@ -45,10 +45,58 @@ PROPAGATE = set(IMPORTS.values()) | {
 def detect(src: str) -> str:
     if "Luraph Obfuscator" in src[:500] or "lura.ph" in src[:500]:
         return "luraph"
-    # minified: long lines, single-letter locals at top
+    if "buffer,bit32,string,table,loadstring" in src[:200] and "local h={" in src[:2000]:
+        return "psu"
     if re.search(r"local [a-zA-Z],[a-zA-Z],[a-zA-Z]", src[:2000]):
         return "minified"
     return "unknown"
+
+def deob_psu(src: str) -> str:
+    """Decode PSU outer layer. Full VM lift not included."""
+    m = re.search(r"local h=\{([^}]+)\}", src)
+    if not m:
+        return "-- PSU detected but h table not found"
+    h = [int(x) for x in m.group(1).split(",")]
+    m = re.search(r"fk,gm,mk=\{[^}]+\},(\d+),(\d+)", src)
+    if not m:
+        return "-- PSU detected but keys not found"
+    gm = int(m.group(1))
+    lookup = {v ^ gm: j for j, v in enumerate(h)}
+    m = re.search(r"d\.concat\(\{([^}]+)\}\)", src)
+    if not m:
+        return "-- PSU detected but payload not found"
+    parts = re.findall(r"\"([^\"]+)\"", m.group(1))
+    full = "".join(parts)
+    bits, nbits = 0, 0
+    decoded = bytearray()
+    for ch in full:
+        v = lookup.get(ord(ch), -1)
+        if v < 0:
+            continue
+        bits = (bits << 6) | v
+        nbits += 6
+        if nbits >= 8:
+            nbits -= 8
+            decoded.append((bits >> nbits) & 0xFF)
+            bits &= (1 << nbits) - 1
+    # try to find strings
+    text = decoded.decode("latin-1", errors="replace")
+    strings = re.findall(r"[\x20-\x7e]{6,}", text)
+    lines = [
+        "-- PSU (Prometheus) detected",
+        f"-- payload: {len(full)} chars -> {len(decoded)} bytes decoded",
+        f"-- readable strings in bytecode: {len(strings)}",
+        "--",
+        "-- Full VM lift is not performed.",
+        "-- The bytecode is virtualized; opcodes and string decryption",
+        "-- are inside the VM. Use a PSU-specific lifter for full code.",
+        "--",
+    ]
+    if strings:
+        lines.append("-- extracted strings:")
+        for s in strings[:100]:
+            lines.append(f"-- {s}")
+    return "\n".join(lines)
 
 # ---------- minified path ----------
 
@@ -367,6 +415,11 @@ def main():
             idx = feature_index(out)
             open(args.index, "w").write("\n".join(idx))
             print(f"[*] wrote {args.index} ({len(idx)} paths)", file=sys.stderr)
+    elif kind == "psu":
+        out = deob_psu(src)
+        open(args.output, "w", encoding="utf-8").write(out)
+        print(f"[*] wrote {args.output} (PSU decode report)", file=sys.stderr)
+        print("[!] PSU VM lift not included — use a PSU-specific lifter for full code", file=sys.stderr)
     elif kind == "luraph":
         out = luraph_report(src)
         open(args.output, "w", encoding="utf-8").write(out)

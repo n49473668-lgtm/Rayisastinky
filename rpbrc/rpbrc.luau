@@ -38915,7 +38915,15 @@ end
          end
      end
      local GetSword = GetSword(IsBlocked) local dG = GetSword and GetSword.tool and b6.Instances.Items[GetSword.tool.Name]table.clear(ds) local dH = false b6.Storage.Attacking = false if GetSword and dG and dG.sword and dE then
-         cq:Update(aR.Humanoid, dD) local dI = cr:Get(dE, dD, cI) if#dI>0 then
+         cq:Update(aR.Humanoid, dD) local ping = (function() local ok, p = pcall(function() return game:GetService("Players").LocalPlayer:GetNetworkPing() end) return ok and p or 0.1 end)()
+             local dI = cr:Get(dE, dD, cI) if#dI>0 then
+             for i, ent in dI do
+                 local part = ent.PrimaryPart or ent:FindFirstChild("HumanoidRootPart")
+                 if part and part.AssemblyLinearVelocity then
+                     local lead = math.clamp(ping + 0.05, 0.05, 0.4)
+                     ent._predicted = part.Position + part.AssemblyLinearVelocity * lead
+                 end
+             end
              ba:Update(dE, dD, nil, dC) local dJ = ck:Calculate(GetSword, dG, cI) dH = cs:Select(dI, dE, dJ.RangeLimit,
              IsHeld, cI, ds) local dK = false if#ds>0 then
                  local dL = ci.Owner if dL == nil or dL == 'Killaura'or dL == 'Break'or tick_24 >= ci.Expires then
@@ -38987,8 +38995,7 @@ Measured where the server sees both of you, so a target running at you has less 
 end
 , Function = function() a9.HitCarry = 0.5 a9.HitMin = 0 a9.HitMax = 0 a9.Anchor.TargetPace = 0 a9.Anchor.PaceSlip = 0
  end
-, Tooltip = [[Target hits per 10 seconds, rolled between the two values per hit (36 uses full speed)]]} local dj ={'Damage',
- 'Distance'} local dk ={Damage = true, Distance = true} for dl in aR.Sorts do
+, Tooltip = [[Target hits per 10 seconds, rolled between the two values per hit (36 uses full speed)]]} local dj ={'Damage', 'Distance', 'Lowest Health', 'Closest to Crosshair'} local dk ={Damage = true, Distance = true} for dl in aR.Sorts do
      if not dk[dl]then
          dk[dl]= true dj[#dj+1]= dl
      end
@@ -40763,7 +40770,9 @@ end
      end
      if cq and cs then
          if cq.Enabled and cr.Enabled then
-             b6.Instances.CombatConstant.RAYCAST_SWORD_CHARACTER_DISTANCE = cs.Value+2
+             local ping = (function() local ok, p = pcall(function() return game:GetService("Players").LocalPlayer:GetNetworkPing() end) return ok and p or 0.1 end)()
+             local ext = math.clamp(ping * 8, 0, 3)
+             b6.Instances.CombatConstant.RAYCAST_SWORD_CHARACTER_DISTANCE = cs.Value+2+ext
          else
              b6.Instances.CombatConstant.RAYCAST_SWORD_CHARACTER_DISTANCE = b6.Storage.SwordDistance
          end
@@ -40787,8 +40796,10 @@ end
  if cF and type(cF.attackEntity)== 'function'then
      local cH = cF.attackEntity cB = cH cC = function(cI, cJ,...) local cK = cG and cq.Enabled and cr.Enabled and cJ and type(cJ.getInstance)== 'function'and cJ:getInstance() or nil local cM = cK and cK.PrimaryPart if cM and aR.Alive then
          local cN = cI:getHandItem() local cO = cN and cN.tool and b6.Instances.Items[cN.tool.Name]local cP = cO and cO.sword and cO.sword.attackRange or b6.Storage.SwordDistance local cQ = cM.Position-aR.RootPart.Position if cQ:Dot(cQ)>cP*cP then
-             local cR =(cK):FindFirstChildWhichIsA'Humanoid'local cS =(cR and cR.FloorMaterial == Enum.Material.Air) or math.abs(cM.AssemblyLinearVelocity.Y)>0.01 if cS and cy:NextNumber(0,
-             100)>ct.Value then
+             local cR =(cK):FindFirstChildWhichIsA'Humanoid'local cS =(cR and cR.FloorMaterial == Enum.Material.Air) or math.abs(cM.AssemblyLinearVelocity.Y)>0.01 local over = math.max(0, cQ.Magnitude - cP)
+                 local falloff = math.clamp(1 - (over / 6), 0.2, 1)
+                 local chance = ct.Value * falloff
+                 if cS and cy:NextNumber(0, 100)>chance then
                  return cH(cI, nil,...)
              end
          end

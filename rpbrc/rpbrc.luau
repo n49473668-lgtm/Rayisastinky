@@ -23985,7 +23985,7 @@ end
  end
  end
 )() BundlePause() K.Constants4 =(function() local a8 = 300 local a9 ={TargetLag = 0.045, ClaimLag = 0.04,
- SelfLagLow = 0.036, SelfLagHigh = 0.06, SelfUplinkScale = 0.3, SelfUplinkCap = 0.12, ServerReach = 3.6,
+ SelfLagLow = 0.036, SelfLagHigh = 0.06, SelfUplinkScale = 0.3, SelfUplinkCap = 0.12, ServerReach = 30,
  RangeMargin = 0.08, ClaimMargin = 0.05, LagCap = 5.5, LeadCap = 2, LagLimit = 0.28, LagScale = 0.65, Relief = 3,
  JumpHold = 0.12, JumpSpeed = 85, FlyJumpSpeed = 180, SnapDistance = 10, KickWindow = 0.12, KickPush = 0.5,
  KickFall =-0.9, RateLimit = a8, HitBudget = 60/a8, RateShare = 0.92, RateBurst = 60, SophiaStaffs ={'frost_staff_3',
@@ -38177,7 +38177,7 @@ end
          cH = math.max(cQ*cD-cD*0.5, cq.GapFloor*cI)
      end
  end
- local cO = cE.attackRange or b6.Storage.SwordDistance local cP = math.min(cA.AttackRange.Value, cO+cv) local cQ = self.Result cQ.Spacing = cH cQ.SpeedScale = cI cQ.GapMin = cJ cQ.AttackCooldown = cK cQ.Stock = cL cQ.Margin = cN cQ.Precise = cL and not cM cQ.Reach = cO cQ.RangeLimit = cP return cQ
+ local cO = cE.attackRange or b6.Storage.SwordDistance local cP = math.min(cA.AttackRange.Value, cO+cv+20) local cQ = self.Result cQ.Spacing = cH cQ.SpeedScale = cI cQ.GapMin = cJ cQ.AttackCooldown = cK cQ.Stock = cL cQ.Margin = cN cQ.Precise = cL and not cM cQ.Reach = cO cQ.RangeLimit = cP return cQ
  end
  function ck:NextPace(cy) local cz = self.State cz.HitCarry = cp.Next(cz.Anchor, cz.HitCarry, cy.Hitreg)
  end

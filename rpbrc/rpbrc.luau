@@ -35908,7 +35908,7 @@ end
  end
 , ExtraText = function() return'Heatseeker'
 end
-, Tooltip = 'Makes you go zoom'} cj = ci:CreateSlider{Name = 'Speed', Min = 1, Max = 23, Default = 23,
+, Tooltip = 'Makes you go zoom'} cj = ci:CreateSlider{Name = 'Speed', Min = 1, Max = 50, Default = 35,
  Suffix = function(cI) return cI == 1 and'stud'or'studs'
 end
 } ck = ci:CreateSlider{Name = 'Vertical Speed', Min = 1, Max = 150, Default = 50, Suffix = function(cI) return cI == 1 and'stud'or'studs'
@@ -36073,7 +36073,7 @@ end
  end
 , Tooltip = [[Sword - Widens the area your sword swing checks
 Player - Puts a bigger invisible hitbox on every enemy]]} cj = ch:CreateSlider{Name = 'Expand',
- Min = 0, Max = 14.4, Default = 14.4, Decimal = 10, Function = function(cs) if ch.Enabled and ci.Value == 'Sword'and cl and cm and type(debug.setconstant)== 'function'then
+ Min = 0, Max = 25, Default = 20, Decimal = 10, Function = function(cs) if ch.Enabled and ci.Value == 'Sword'and cl and cm and type(debug.setconstant)== 'function'then
      local ct = cs/3 if pcall(debug.setconstant, cl, cm, ct) then
          cn = ct
      end
@@ -38982,7 +38982,7 @@ end
  cH:CreateDivider{Text = 'Combat'} cH:CreateTargets{Players = true, NPCs = true} cJ = cH:CreateSlider{Name = 'Swing range',
  Min = 1, Max = 40, Default = 40, Suffix = function(dj) return dj == 1 and'stud'or'studs'
 end
-} cK = cH:CreateSlider{Name = 'Attack range', Min = 1, Max = 19, Default = 18, Decimal = 10, Suffix = function(dj) return dj == 1 and'stud'or'studs'
+} cK = cH:CreateSlider{Name = 'Attack range', Min = 1, Max = 40, Default = 30, Decimal = 10, Suffix = function(dj) return dj == 1 and'stud'or'studs'
 end
 , Tooltip = [[Maximum distance to attack a target, including targets above or below you
 Measured where the server sees both of you, so a target running at you has less reach than one running away]]} cH:CreateButton{Name = 'Sync to legit ranges',
@@ -40056,7 +40056,7 @@ end
  end
 , Default = 'Blatant', Tooltip = [[Blatant - Faster movement bypass
 Legit - Raises your walkspeed through the game's speed system]]} cv = ct:CreateSlider{Name = 'Speed',
- Min = 1, Max = 23, Default = 23, Function = function(cN) if ct.Enabled and cu.Value == 'Legit'then
+ Min = 1, Max = 50, Default = 35, Function = function(cN) if ct.Enabled and cu.Value == 'Legit'then
      cD.moveSpeedMultiplier = cN/20 local cO = b6.Controllers.SprintController and b6.Controllers.SprintController:getMovementStatusModifier() if cO then
          cO:updateModifiers()
      end
@@ -40771,7 +40771,7 @@ end
      if cq and cs then
          if cq.Enabled and cr.Enabled then
              local ping = (function() local ok, p = pcall(function() return game:GetService("Players").LocalPlayer:GetNetworkPing() end) return ok and p or 0.1 end)()
-             local ext = math.clamp(ping * 8, 0, 3)
+             local ext = math.clamp(ping * 12, 0, 6)
              b6.Instances.CombatConstant.RAYCAST_SWORD_CHARACTER_DISTANCE = cs.Value+2+ext
          else
              b6.Instances.CombatConstant.RAYCAST_SWORD_CHARACTER_DISTANCE = b6.Storage.SwordDistance
@@ -40827,7 +40827,7 @@ end
  end
  Update()
  end
-} cs = cq:CreateSlider{Name = 'Attack Range', Min = 1, Max = 18, Default = 18, Decimal = 10, Darker = true,
+} cs = cq:CreateSlider{Name = 'Attack Range', Min = 1, Max = 40, Default = 30, Decimal = 10, Darker = true,
  Function = Update, Suffix = function(cD) return cD == 1 and'stud'or'studs'
 end
 } ct = cq:CreateSlider{Name = 'Air reach hit chance', Min = 0, Max = 100, Default = 100, Suffix = '%',
@@ -40836,14 +40836,14 @@ end
      cv.Object.Visible = cD
  end
  end
-} cv = cq:CreateSlider{Name = 'Break Range', Min = 1, Max = 30, Default = 18, Decimal = 10, Darker = true,
+} cv = cq:CreateSlider{Name = 'Break Range', Min = 1, Max = 50, Default = 30, Decimal = 10, Darker = true,
  Suffix = function(cD) return cD == 1 and'stud'or'studs'
 end
 } cw = cq:CreateToggle{Name = 'Placement Reach', Default = true, Function = function(cD) if cx and cx.Object then
      cx.Object.Visible = cD
  end
  end
-} cx = cq:CreateSlider{Name = 'Place Range', Min = 1, Max = 60, Default = 24, Darker = true, Suffix = function(cD) return cD == 1 and'stud'or'studs'
+} cx = cq:CreateSlider{Name = 'Place Range', Min = 1, Max = 80, Default = 40, Darker = true, Suffix = function(cD) return cD == 1 and'stud'or'studs'
 end
 } cq:CreateButton{Name = 'Sync to legit range', Function = function() cs:SetValue(12.4) cv:SetValue(18) cx:SetValue(24)
  end

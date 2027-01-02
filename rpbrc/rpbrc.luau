@@ -62852,6 +62852,1750 @@ dV or-1}NoBreak`local dY = ct.Workspace:GetServerTimeNow() local dZ = cA.Value l
 , Tooltip = 'Extra blocks to break by name, like White Wool'} cx:CreateDivider{Text = 'Mining'} cA = cx:CreateSlider{Name = 'Range',
  Min = 1, Max = 30, Default = 30, Suffix = function(dM) return dM == 1 and'stud'or'studs'
 end
+
+-- KingVape additions
+
+-- RPBRC/FastPlace
+-- from KingVape
+
+r aims, just like PC]]} cy = cx:CreateToggle{Name = 'Hold to place',
+ Default = true, Function = function(cP) if cz and cz.Object then
+     cz.Object.Visible = cP
+ end
+ if not cP then
+     StopHold()
+ end
+ end
+, Tooltip = [[Keeps placing blocks at your crosshair while holding the Auto Bridge button]]} cz = cx:CreateTwoSlider{Name = 'Place CPS',
+ Min = 1, Max = 20, DefaultMin = 12, DefaultMax = 12, Darker = true, Visible = cy.Enabled, Tooltip = 'Blocks per second while holding the Auto Bridge button'} cA = cx:CreateToggle{Name = 'Crosshair preview',
+ Default = true, Tooltip = [[Moves the block placement outline to your crosshair on mobile]]} cB = cx:CreateToggle{Name = 'Auto bridge fallback',
+ Default = false, Tooltip = [[Falls back to normal auto-bridging when your crosshair is not aiming at a block]]} cu:Clean(UnhookAll)
+ end
+) if cu then
+     K.CrosshairPlace = cv
+ else
+     warn([[[RPBRC] games/bedwars/main/options/World/CrosshairPlace failed to load: ]].. tostring(cv))
+ end
+ end
+ do
+     local cu, cv = pcall(function() local cu = av.RPBRC local cv = K.Services local cx, cy, cz local origCps local origCheck local hookedFn local function ApplyCps() if not cx or not cx.Enabled then
+         return
+     end
+     local target = cz and cz.Enabled and999 or(cy and cy.Value or30) if b7.Instances.CPSConstants then
+         if origCps == nil then
+             origCps = b7.Instances.CPSConstants.BLOCK_PLACE_CPS or12
+         end
+         pcall(function() b7.Instances.CPSConstants.BLOCK_PLACE_CPS = target
+     end
+    )
+ end
+ b7.Storage.PlaceCPS = target
+ end
+ local function RestoreAll() if b7.Instances.CPSConstants and origCps ~= nil then
+     pcall(function() b7.Instances.CPSConstants.BLOCK_PLACE_CPS = origCps
+ end
+)
+ end
+ b7.Storage.PlaceCPS = origCps or12 local cCtrl = b7.Controllers.BlockCpsController if cCtrl and origCheck and cCtrl.checkBlockCps == hookedFn then
+     cCtrl.checkBlockCps = origCheck
+ end
+ origCheck, hookedFn = nil, nil
+ end
+ cx = cu.Categories.World:CreateModule{Name = 'FastPlace', Function = function(en) if not en then
+     RestoreAll() return
+ end
+ ApplyCps() local cCtrl = b7.Controllers.BlockCpsController if type(cCtrl)== 'table'and type(cCtrl.checkBlockCps)== 'function'then
+     origCheck = cCtrl.checkBlockCps hookedFn = function(self,...) if not cx.Enabled then
+         return origCheck(self,...)
+     end
+     if cz and cz.Enabled then
+         return true
+     end
+     local cps = math.max(cy and cy.Value or30, 1) local now = cv.Workspace:GetServerTimeNow() local last = self.lastPlaceTimestamp or0 if now-last >=(1/cps) then
+         self.lastPlaceTimestamp = now return true
+     end
+     return false
+ end
+ cCtrl.checkBlockCps = hookedFn
+ end
+ cx:Clean(cv.RunService.Heartbeat:Connect(function() if not cx.Enabled then
+     return
+ end
+ local cC = b7.Controllers.BlockCpsController if cC and cz and cz.Enabled then
+     cC.lastPlaceTimestamp = 0
+ end
+ end
+)) cx:Clean(RestoreAll)
+ end
+, Tooltip = 'Removes or raises the 12 CPS block placement cap in BedWars'} cz = cx:CreateToggle{Name = 'Unlimited',
+ Default = true, Function = function(en) if cy and cy.Object then
+     cy.Object.Visible = not en
+ end
+ ApplyCps()
+ end
+, Tooltip = 'Completely removes the block placement CPS cap'} cy = cx:CreateSlider{Name = 'CPS', Min = 12,
+ Max = 60, Default = 30, Suffix = 'CPS', Darker = true, Visible = false, Function = function() ApplyCps()
+ end
+, Tooltip = 'Custom block placement CPS limit when Unlimited is off'} cu:Clean(RestoreAll)
+ end
+) if cu then
+     K.FastPlace = cv
+ else
+     warn('[[[RPBRC] games/bedwars/main/options/World/FastPlace failed to load: ]]'.. tostring(cv))
+ end
+ end
+ do
+     local cu, cv = pcall(function() local cu = av.RPBRC local cv = K.Services local cw = cv.Players.LocalPlayer local cx local cy,
+     cz, cA local cB = 0 local cC ={} local cD ={} local function DisconnectPlayer(cE) local cF = cD[cE]if not cF then
+         return
+     end
+     for cG, cH in cF do
+         if cH.Connected then
+             cH:Disconnect()
+         end
+     end
+     cD[cE]= nil
+ end
+ local function Watched(cE) if not cE or not cE:IsA'Player'then
+     return nil
+ end
+ local cF = cE:GetAttribute'Team'local cG = cE == cw or(cF ~= nil and cF == cw:GetAttribute'Team') return if cG then
+     nil
+ else
+     cE.DisplayName
+ end
+ local function Loot(cE) local cF, cG = pcall(b7.Controllers.InventoryUtil.getInventory, cE) if not cF or type(cG)~= 'table'or type(cG.items)~= 'table'then
+     return''
+end
+
+-- RPBRC/KrystalSpeed
+-- from KingVape
+
+alue
+ end
+ return base
+ end
+ local function IsMaxBar(ctrl) if cB and cB.Enabled then
+     return true
+ end
+ return ctrl ~= nil and(ctrl.momentum or0)>= 95
+ end
+ local function DropBoost(ctrl) if not cBoosted then
+     return
+ end
+ cBoosted = false cLastSpd = nil local sc = b7 and b7.Controllers and b7.Controllers.SprintController if sc and ctrl and type(sc.setSpeed)== 'function'then
+     local mval = math.clamp(ctrl.momentum or0, 0, 100) pcall(sc.setSpeed, sc, 18*(1+mval/100*0.5))
+ end
+ end
+ local function Restore() if cHb and cHb.Connected then
+     cHb:Disconnect()
+ end
+ cHb = nil local ctrl = b7 and b7.Controllers and b7.Controllers.GlacialSkaterController if ctrl and cOrigUM and ctrl.updateMomentum == cHookUM then
+     ctrl.updateMomentum = cOrigUM
+ end
+ cOrigUM, cHookUM = nil, nil cBoosted = false cLastSpd = nil local sc = b7 and b7.Controllers and b7.Controllers.SprintController if sc and ctrl and type(sc.setSpeed)== 'function'then
+     local mval = math.clamp(ctrl.momentum or0, 0, 100) pcall(sc.setSpeed, sc, 18*(1+mval/100*0.5))
+ end
+ end
+ local function ApplySpeed(ctrl) if not ctrl then
+     DropBoost(nil) return
+ end
+ if cB and cB.Enabled then
+     ctrl.momentumIncreasingElapsedTime = 10 ctrl.momentumDrop = 0 if(ctrl.momentum or0)<100 then
+         ctrl.momentum = 100 if type(cOrigUM)== 'function'then
+             pcall(cOrigUM, ctrl, 100, 'newValue')
+         end
+     end
+ elseif(cz == nil or cz.Enabled) then
+     ctrl.momentumDrop = 0
+ end
+ if not IsMaxBar(ctrl) then
+     DropBoost(ctrl) return
+ end
+ local TargetSpd = TargetSpd() cBoosted = true if cLastSpd ~= TargetSpd then
+     cLastSpd = TargetSpd local sc = b7 and b7.Controllers and b7.Controllers.SprintController if sc and type(sc.setSpeed)== 'function'then
+         pcall(sc.setSpeed, sc, TargetSpd)
+     end
+ end
+ local ch = cu and cu.Character local hm = ch and ch:FindFirstChildOfClass'Humanoid'if hm and hm.WalkSpeed<TargetSpd then
+     hm.WalkSpeed = TargetSpd
+ end
+ end
+ cw = cs.Categories.Blatant:CreateModule{Name = 'KrystalSpeed', Function = function(on) cGen+= 1 local gen = cGen if not on then
+     Restore() return
+ end
+ local ctrl = b7 and b7.Controllers and b7.Controllers.GlacialSkaterController if ctrl and type(ctrl.updateMomentum)== 'function'and not cOrigUM then
+     local orig = ctrl.updateMomentum cOrigUM = orig cHookUM = function(self, val, mode,...) if cw.Enabled and cGen == gen and HasKrystal() then
+         if cB and cB.Enabled then
+             self.momentum = 100 mode = 'newValue'val = 100
+         elseif cz == nil or cz.Enabled then
+             if mode == 'increment'and type(val)== 'number'and val<0 then
+                 val = 0
+             end
+             if mode == 'newValue'and type(val)== 'number'and val<(self.momentum or0) then
+                 val = self.momentum or0
+             end
+         end
+         local Ray = orig(self, val, mode,...) if IsMaxBar(self) then
+             cBoosted = true local TargetSpd_2 = TargetSpd() cLastSpd = TargetSpd_2 local sc = b7 and b7.Controllers and b7.Controllers.SprintController if sc and type(sc.setSpeed)== 'function'then
+                 pcall(sc.setSpeed, sc, TargetSpd_2)
+             end
+         else
+             DropBoost(self)
+         end
+         return Ray
+     end
+     return orig(self, val, mode,...)
+ end
+ ctrl.updateMomentum = cHookUM
+ end
+ if ctrl and HasKrystal() then
+     ApplySpeed(ctrl)
+ end
+ cHb = cv.Heartbeat:Connect(function() if not cw.Enabled or cGen ~= gen then
+     return
+ end
+ if not HasKrystal() then
+     DropBoost(b7 and b7.Controllers and b7.Controllers.GlacialSkaterController) return
+ end
+ ApplySpeed(b7 and b7.Controllers and b7.Controllers.GlacialSkaterController)
+ end
+)
+ end
+, Tooltip = 'Krystal speed boost that only applies at max momentum bar (>=95) to avoid lagbacks'} cx = cw:CreateToggle{Name = 'Kit Check',
+ Default = true, Tooltip = 'Only activate while using the Krystal (glacial_skater) kit'} cy = cw:CreateSlider{Name = 'Target Speed',
+ Min = 18, Max = 35, Default = 27, Decimal = 10, Tooltip = 'Applied only when momentum bar is maxed (>=95)'} cB = cw:CreateToggle{Name = 'Infinite Krystal',
+ Default = false, Tooltip = 'Locks Krystal momentum bar at 100 cleanly so Target Speed stays active'} cz = cw:CreateToggle{Name = 'Keep Momentum',
+ Default = true, Tooltip = 'Prevents momentum bar from dropping while building up naturally'} cA = cw:CreateSlider{Name = 'Ice Bonus',
+ Min = 0, Max = 10, Default = 0, Decimal = 10, Tooltip = 'Extra speed studs/s while ON_ICE status effect is active'} cs:Clean(Restore) return cw
+ end
+) if cs then
+     K.KrystalSpeed = ct
+ else
+     warn([[[RPBRC] games/bedwars/main/options/Blatant/KrystalSpeed failed to load: ]].. tostring(ct))
+ end
+ end
+ do
+     local cs, ct = pcall(function() local cs = av.RPBRC local ct = K.Services local cu = ct.Players.LocalPlayer local cv = ct.RunService local cw,
+     cx, cy, cz, cA, cB local cGen = 0 local cPre = nil local cCharConn = nil local cSyncConn = nil local cTpConn = nil local cOrigUJ = nil local cHookUJ = nil local cLiveStacks = 0 local cLiveMult = 1 local cHookStacks = 0 local cLastOrb = 0 local cActive = false local cCurTier = 0 local cCurSpd = 0 local cPenalty = 0 local cLastFlag = 0 local cGuiLbl = nil local cLastSet = nil local TIER_CAPS ={35,
+     36, 38, 39, 40} local function HasZephyr() if cx and not cx.Enabled then
+         return true
+     end
+     if b7 and b7.Storage then
+         if b7.Storage.EquippedKit == 'wind_walker'then
+             return true
+         end
+         local eq = b7.Storage.EquippedKits if type(eq)== 'table'and table.find(eq, 'wind_walker') then
+             return true
+         end
+     end
+     local attr = cu and cu:GetAttribute'PlayingAsKits'if type(attr)== 'string'and string.find(attr, 'wind_walker',
+     1, true) then
+         return true
+     end
+     return false
+ end
+ local function ReadGuiStacks() local lbl = cGuiLbl if not lbl or not lbl.Parent then
+     local pg = cu and cu:FindFirstChildOfClass'PlayerGui'local scr = pg and pg:FindFirstChild'StatusEffectHudScreen'local hud = scr and scr:FindFirstChild'StatusEffectHud'local eff = hud and hud:FindFirstChild'WindWalkerEffect'lbl = eff and eff:FindFirstChild'EffectStack'cGuiLbl =(lbl and lbl:IsA'TextLabel') and lbl or nil
+ end
+ if cGuiLbl then
+     local UDim = tonumber(cGuiLbl.Text) if UDim ~= nil then
+         return math.max(0, UDim)
+     end
+ end
+ return nil
+ end
+ local function MultToTier(Color3) if Color3 <= 1.01 then
+     return0
+ elseif Color3 <= 1.125 then
+     return1
+ elseif Color3 <= 1.175 then
+     return2
+ elseif Color3 <= 1.225 then
+     return3
+ elseif Color3 <= 1.275 then
+     return4
+ else
+     return5
+ end
+ end
+ local function RefreshWindState() local ctrl = b7 and b7.Controllers and b7.Controllers.WindWalkerController local mod = ctrl and ctrl.currentSpeedModifier local sc = b7 and b7.Controllers and b7.Controllers.SprintController local holder = sc and sc:getMovementStatusModifier() local mods = holder and holder:getModifiers() if type(mod)== 'table'and mods and mods[mod]then
+     local Color3 = mod.constantSpeedMultiplier or mod.moveSpeedMultiplier if type(Color3)== 'number'and Color3>0 then
+         cLiveMult = Color3
+     else
+         cLiveMult = 1
+     end
+ else
+     cLiveMult = 1 cHookStacks = 0
+ end
+ local ReadGuiStacks = ReadGuiStacks() local MultToTier = MultToTier(cLiveMult) if ReadGuiStacks ~= nil and ReadGuiStacks>0 then
+     cLiveStacks = math.max(ReadGuiStacks, MultToTier)
+ elseif cLiveMult>1 then
+     cLiveStacks = math.max(cHookStacks, MultToTier, 1)
+ else
+     cLiveStacks = 0
+ end
+ end
+ local function CalcTargetSpeed() local tier = math.clamp(cLiveStacks, 0, 5) local maxCap = cy and cy.Value or40 local spd if not cz or cz.Enabled then
+     local tCap = TIER_CAPS[tier]or40 if tier >= 5 and maxCap>40 then
+         tCap = math.min(maxCap, 41)
+     end
+     spd = math.min(maxCap, tCap)
+ else
+     spd = maxCap
+ end
+ if cB and cB.Enabled and cPenalty>0 then
+     if(tick()-cLastFlag)>2.5 then
+         cPenalty = math.max(0, cPenalty-1) cLastFlag = tick()
+     end
+     spd = math.max(22, spd-cPenalty)
+ end
+ return tier, spd
+ end
+ local function RestoreSpeed() cLastSet = nil if cActive then
+     cActive = false cCurSpd = 0 cCurTier = 0 local sc = b7 and b7.Controllers and b7.Controllers.SprintController if sc and type(sc.setSpeed)== 'function'then
+         pcall(sc.setSpeed, sc,(sc.sprinting and20 or14)*math.max(cLiveMult, 1))
+     end
+ end
+ end
+ local function Restore() if b7 and b7.Storage then
+     b7.Storage.ZephyrBoosting = false
+ end
+ if cPre and cPre.Connected then
+     cPre:Disconnect()
+ end
+ cPre = nil if cCharConn and cCharConn.Connected then
+     cCharConn:Disconnect()
+ end
+ cCharConn = nil if cSyncConn and cSyncConn.Connected then
+     cSyncConn:Disconnect()
+ end
+ cSyncConn = nil if cTpConn and cTpConn.Connected then
+     cTpConn:Disconnect()
+ end
+ cTpConn = nil local ctrl = b7 and b7.Controllers and b7.Controllers.WindWalkerController if ctrl and cOrigUJ and ctrl.updateJump == cHookUJ then
+     ctrl.updateJump = cOrigUJ
+ end
+ cOrigUJ, cHookUJ = nil, nil cGuiLbl = nil cLastSet = nil cPenalty = 0 RestoreSpeed()
+ end
+ cw = cs.Categories.Blatant:CreateModule{Name = 'ZephyrBoost', ExtraText = function() if not cw or not cw.Enabled then
+     return nil
+ end
+ if cActive and cCurTier>0 then
+     return string.format('T%d | %.0f', cCurTier, cCurSpd)
+ end
+ return'Idle'
+end
+
+-- RPBRC/ZephyrBoost
+-- from KingVape
+
+cLiveMult = Color3
+     else
+         cLiveMult = 1
+     end
+ else
+     cLiveMult = 1 cHookStacks = 0
+ end
+ local ReadGuiStacks = ReadGuiStacks() local MultToTier = MultToTier(cLiveMult) if ReadGuiStacks ~= nil and ReadGuiStacks>0 then
+     cLiveStacks = math.max(ReadGuiStacks, MultToTier)
+ elseif cLiveMult>1 then
+     cLiveStacks = math.max(cHookStacks, MultToTier, 1)
+ else
+     cLiveStacks = 0
+ end
+ end
+ local function CalcTargetSpeed() local tier = math.clamp(cLiveStacks, 0, 5) local maxCap = cy and cy.Value or40 local spd if not cz or cz.Enabled then
+     local tCap = TIER_CAPS[tier]or40 if tier >= 5 and maxCap>40 then
+         tCap = math.min(maxCap, 41)
+     end
+     spd = math.min(maxCap, tCap)
+ else
+     spd = maxCap
+ end
+ if cB and cB.Enabled and cPenalty>0 then
+     if(tick()-cLastFlag)>2.5 then
+         cPenalty = math.max(0, cPenalty-1) cLastFlag = tick()
+     end
+     spd = math.max(22, spd-cPenalty)
+ end
+ return tier, spd
+ end
+ local function RestoreSpeed() cLastSet = nil if cActive then
+     cActive = false cCurSpd = 0 cCurTier = 0 local sc = b7 and b7.Controllers and b7.Controllers.SprintController if sc and type(sc.setSpeed)== 'function'then
+         pcall(sc.setSpeed, sc,(sc.sprinting and20 or14)*math.max(cLiveMult, 1))
+     end
+ end
+ end
+ local function Restore() if b7 and b7.Storage then
+     b7.Storage.ZephyrBoosting = false
+ end
+ if cPre and cPre.Connected then
+     cPre:Disconnect()
+ end
+ cPre = nil if cCharConn and cCharConn.Connected then
+     cCharConn:Disconnect()
+ end
+ cCharConn = nil if cSyncConn and cSyncConn.Connected then
+     cSyncConn:Disconnect()
+ end
+ cSyncConn = nil if cTpConn and cTpConn.Connected then
+     cTpConn:Disconnect()
+ end
+ cTpConn = nil local ctrl = b7 and b7.Controllers and b7.Controllers.WindWalkerController if ctrl and cOrigUJ and ctrl.updateJump == cHookUJ then
+     ctrl.updateJump = cOrigUJ
+ end
+ cOrigUJ, cHookUJ = nil, nil cGuiLbl = nil cLastSet = nil cPenalty = 0 RestoreSpeed()
+ end
+ cw = cs.Categories.Blatant:CreateModule{Name = 'ZephyrBoost', ExtraText = function() if not cw or not cw.Enabled then
+     return nil
+ end
+ if cActive and cCurTier>0 then
+     return string.format('T%d | %.0f', cCurTier, cCurSpd)
+ end
+ return'Idle'
+end
+, Function = function(on) cGen+= 1 local gen = cGen if not on then
+     Restore() return
+ end
+ RefreshWindState() local ctrl = b7 and b7.Controllers and b7.Controllers.WindWalkerController if ctrl and type(ctrl.updateJump)== 'function'and not cOrigUJ then
+     local orig = ctrl.updateJump cOrigUJ = orig cHookUJ = function(self, orbCount,...) if type(orbCount)== 'number'then
+         cHookStacks = math.max(0, orbCount) cLastOrb = tick()
+     end
+     return orig(self, orbCount,...)
+ end
+ ctrl.updateJump = cHookUJ
+ end
+ local se = b7 and b7.Instances and b7.Instances.SyncEvents local wwo = se and se.WindWalkerOrbUpdate if wwo and type(wwo.connect)== 'function'then
+     cSyncConn = wwo:connect(function(ev) if not cw.Enabled or cGen ~= gen then
+         return
+     end
+     local UDim = ev and ev.orbCount if type(UDim)== 'number'then
+         cHookStacks = math.max(0, UDim) cLastOrb = tick()
+     end
+ end
+)
+ end
+ cTpConn = cu:GetAttributeChangedSignal'LastTeleported':Connect(function() if cw.Enabled and cGen == gen and cActive and(not cB or cB.Enabled) then
+     cPenalty = math.min(cPenalty+2, 6) cLastFlag = tick()
+ end
+ end
+) cCharConn = cu.CharacterAdded:Connect(function() cLiveStacks = 0 cHookStacks = 0 cLiveMult = 1 cLastOrb = 0 cPenalty = 0 cActive = false cCurTier = 0 cCurSpd = 0 cGuiLbl = nil cLastSet = nil
+ end
+) cPre = cv.PreSimulation:Connect(function() if not cw.Enabled or cGen ~= gen then
+     return
+ end
+ RefreshWindState() local mods = cs.Modules local fly = mods and mods.Fly local lj = mods and mods.LongJump local aw = mods and mods.AutoWin local ch = cu.Character local root = aT.Alive and((ch and ch.PrimaryPart) or aT.RootPart) or nil if not root or not HasZephyr() or cLiveStacks<1 or(fly ~= nil and fly.Enabled) or(lj ~= nil and lj.Enabled) or(aw ~= nil and aw.Enabled) or(b7.Storage.CannonFlight and b7.Storage.CannonFlight.Root == root) then
+     if b7 and b7.Storage then
+         b7.Storage.ZephyrBoosting = false
+     end
+     RestoreSpeed() return
+ end
+ local hum = aT.Humanoid if not hum then
+     return
+ end
+ local tier, spd = CalcTargetSpeed() b7.Storage.ZephyrBoosting = true cActive = true cCurTier = tier cCurSpd = spd local sc = b7 and b7.Controllers and b7.Controllers.SprintController if sc then
+     if not sc.sprinting and not sc.blockSprint and type(sc.startSprinting)== 'function'then
+         pcall(sc.startSprinting, sc)
+     end
+     local mult = math.max(sc.moveSpeedMultiplier or1, 1) local reqSpd = spd/mult if type(sc.setSpeed)== 'function'and(cLastSet == nil or math.abs(cLastSet-reqSpd)>0.01) then
+         cLastSet = reqSpd pcall(sc.setSpeed, sc, reqSpd)
+     end
+ end
+ if hum.WalkSpeed ~= spd then
+     hum.WalkSpeed = spd
+ end
+ if cA and cA.Enabled and hum.MoveDirection ~= Vector3.zero then
+     local st = hum:GetState() if st == Enum.HumanoidStateType.Running or st == Enum.HumanoidStateType.Landed then
+         hum:ChangeState(Enum.HumanoidStateType.Jumping)
+     end
+ end
+ end
+)
+ end
+, Tooltip = 'Per-tier Zephyr (wind_walker) speed boost tuned to BedWars AC caps (T1=35, T2=36, T3=38, T4=39, T5=40)'} cx = cw:CreateToggle{Name = 'Kit Check',
+ Default = true, Tooltip = 'Only activate while using the Zephyr (wind_walker) kit'} cz = cw:CreateToggle{Name = 'Auto Tier',
+ Default = true, Tooltip = 'Scales max safe speed per Zephyr tier (T1:35 T2:36 T3:38 T4:39 T5:40)'} cy = cw:CreateSlider{Name = 'Max Speed',
+ Min = 20, Max = 42, Default = 40, Decimal = 10, Tooltip = 'Upper speed cap (or exact speed when Auto Tier is off)'} cB = cw:CreateToggle{Name = 'Lagback Guard',
+ Default = true, Tooltip = 'Temporarily steps speed down by 2 if a rubberband occurs on high ping'} cA = cw:CreateToggle{Name = 'Auto Jump',
+ Default = false, Tooltip = 'Automatically jumps while moving with ZephyrBoost'} cs:Clean(Restore) return cw
+ end
+) if cs then
+     K.ZephyrBoost = ct
+ else
+     warn([[[RPBRC] games/bedwars/main/options/Blatant/ZephyrBoost failed to load: ]].. tostring(ct))
+ end
+ end
+ do
+     local cu, cv = pcall(function() local cu = av.RPBRC local cv local cw, cx, cy local type_169 = type(debug.getupvalue)~= 'function'local cA ={disableBlockedAbilityAlert = true} local cB = Vector3.new(1,
+     0, 1) local cC ={} local cD ={} local cE = 0 local cF local function GetController(cG) return b7.Controllers[cG]
+end
+
+-- RPBRC/ChestESP
+-- from KingVape
+
+rSizePixel = 0 icon.Image = getItemIcon(itemName) icon.Parent = billboard local uicorner = Instance.new'UICorner'uicorner.CornerRadius = UDim.new(0,
+     4) uicorner.Parent = icon local amt = Instance.new'TextLabel'amt.Name = 'Amt'amt.AnchorPoint = Vector2.new(1,
+     1) amt.Position = UDim2.new(1,-1, 1,-1) amt.Size = UDim2.fromOffset(iconSize, 14) amt.BackgroundTransparency = 1 amt.Text = tostring(amounts[itemName]or0) amt.TextColor3 = Color3.fromRGB(255,
+     255, 255) amt.TextStrokeTransparency = 0.4 amt.TextSize = 13 amt.Font = Enum.Font.GothamBold amt.TextXAlignment = Enum.TextXAlignment.Right amt.TextYAlignment = Enum.TextYAlignment.Bottom amt.Parent = icon
+ end
+ end
+ local function Removed(game) if Reference[game]then
+     Reference[game]:Destroy() Reference[game]= nil ChestContents[game]= nil
+ end
+ end
+ local function Added(game) if Reference[game]then
+     return
+ end
+ local billboard = Instance.new'BillboardGui'billboard.Name = 'chest'billboard.StudsOffsetWorldSpace = Vector3.new(0,
+ 3, 0) billboard.Size = UDim2.fromOffset(36, 36) billboard.AlwaysOnTop = true billboard.ClipsDescendants = false billboard.Adornee = game billboard.Enabled = false billboard.Parent = Folder Reference[game]= billboard refreshAdornee(billboard) task.defer(function() local folderValue = game:FindFirstChild'ChestFolderValue'local chest = folderValue and folderValue.Value or nil if chest and Reference[game]then
+     local conn1 = chest.ChildAdded:Connect(function() if Reference[game]then
+         refreshAdornee(Reference[game])
+     end
+ end
+) local conn2 = chest.ChildRemoved:Connect(function() if Reference[game]then
+     refreshAdornee(Reference[game])
+ end
+ end
+) billboard.AncestryChanged:Connect(function() if not billboard.Parent then
+     conn1:Disconnect() conn2:Disconnect()
+ end
+ end
+)
+ end
+ end
+)
+ end
+ local function ClearAll() for chest in table.clone(Reference) do
+     Removed(chest)
+ end
+ table.clear(ChestContents)
+ end
+ local pollToken = 0 ChestESP = cs.Categories.Render:CreateModule{Name = 'ChestESP', Function = function(callback) pollToken+= 1 local myToken = pollToken if callback then
+     for _, game in CollectionService:GetTagged('chest') do
+         Added(game)
+     end
+     ChestESP:Clean(CollectionService:GetInstanceAddedSignal('chest'):Connect(Added)) ChestESP:Clean(CollectionService:GetInstanceRemovedSignal('chest'):Connect(Removed)) task.spawn(function() while pollToken == myToken and ChestESP.Enabled do
+         task.wait(0.5) if pollToken ~= myToken or not ChestESP.Enabled then
+             break
+         end
+         for chest, billboard in table.clone(Reference) do
+             if not chest or not chest.Parent then
+                 Removed(chest)
+             else
+                 refreshAdornee(billboard)
+             end
+         end
+     end
+ end
+)
+ else
+     ClearAll()
+ end
+ end
+, Tooltip = 'Shows what items are inside chests (Aero style)'} List = ChestESP:CreateTextList{Name = 'Item',
+ Function = function() table.clear(ChestContents) for _, game in Reference do
+     refreshAdornee(game)
+ end
+ end
+} Background = ChestESP:CreateToggle{Name = 'Background', Default = true, Function = function(callback) if Color and Color.Object then
+     Color.Object.Visible = callback
+ end
+ for _, game in Reference do
+     applyStyleToBillboard(game)
+ end
+ end
+} Color = ChestESP:CreateColorSlider{Name = 'Background Color', DefaultValue = 0, DefaultOpacity = 0.7,
+ Darker = true, Visible = true, Function = function() for _, game in Reference do
+     applyStyleToBillboard(game)
+ end
+ end
+} task.defer(function() if Color and Color.Object and Background then
+     Color.Object.Visible = Background.Enabled
+ end
+ end
+) cs:Clean(function() pollToken+= 1 ClearAll() Folder:Destroy()
+ end
+) return ChestESP
+ end
+) if cs then
+     K.StorageESP = ct
+ else
+     warn([[[RPBRC] games/bedwars/main/options/Render/ChestESP failed to load: ]].. tostring(ct))
+ end
+ end
+ do
+     local cs, ct = pcall(function() local cs = av.RPBRC local ct local cu ={0.5, 2.5, 4.5} local cv = 4.5 local cw = 0.25 local cx = 0 local function IsBodyFree(cy,
+     cz, cA, cB, cC) for cD, cE in cu do
+         if cz:getBlockAt(cy:getBlockPosition(Vector3.new(cA, cB+cE, cC))) then
+             return false
+         end
+     end
+     return true
+ end
+ ct = cs.Categories.Utility:CreateModule{Name = 'AntiSuffocate', Function = function(cy) cx+= 1 if not cy then
+     return
+ end
+ local cz = cx local cA repeat
+     if aT.Alive and aT.RootPart and aT.Humanoid then
+         local cB = aT.RootPart local cC = cB.Position local cD = cC.Y-aT.Humanoid.HipHeight-cB.Size.Y*0.5 local cE = b7.Controllers.BlockController local cF = cE:getStore() if cF:getBlockAt(cE:getBlockPosition(Vector3.new(cC.X,
+         cD+cv, cC.Z))) then
+             local cG = os.clock() local cH = cA or cG cA = cH if cG-cH >= cw then
+                 local cI = 0 repeat
+                     cI+= 3
+                 until IsBodyFree(cE, cF, cC.X, cD+cI, cC.Z) or cI >= 30 cB.CFrame+= Vector3.new(0, cI, 0) cB.AssemblyLinearVelocity = Vector3.zero cA = nil
+             end
+         else
+             cA = nil
+         end
+     else
+         cA = nil
+     end
+     task.wait(0.05)
+ until not ct.Enabled or cx ~= cz
+ end
+, Tooltip = [[Teleports you up out of blocks that are placed on top of you]]}
+ end
+) if cs then
+     K.AntiSuffocate = ct
+ else
+     warn([[[RPBRC] games/bedwars/main/options/Utility/AntiSuffocate failed to load: ]].. tostring(ct))
+ end
+ end
+ do
+     local cs, ct = pcall(function() local cs = K.Services local ct ={disableBlockedAbilityAlert = true} return function(cu) local cv = cu'Abaddon'local cw,
+     cx, cy cv.Kits.scarab = function() local cz = 0 repeat
+         local tick_59 = tick() local cB = b7.Controllers.AbilityController if aT.Alive and aT.RootPart and tick_59 >= cz and cB and cB:canUseAbility('place_scarab_hive',
+         ct) then
+             local cC = aT.RootPart.Position local cD = cx.Value*cx.Value local cE = cs.LocalPlayer.UserId local cF = cw.Value local cG = 0 for cH,
+             cI in cs.CollectionService:GetTagged'scarab_spawner'do
+                 local cJ if cI:IsA'Model'then
+                     cJ = cI.PrimaryPart or cI:FindFirstChildWhichIsA('BasePart', true)
+                 elseif cI:IsA'BasePart'then
+                     cJ = cI
+                 end
+                 if cJ and(cI:GetAttribute'PlacedByUserId'== cE or cJ:GetAttribute'PlacedByUserId'== cE) then
+                     local cK = cJ.Position-cC if cK:Dot(cK)<= cD then
+                         cG+= 1 if cG >= cF then
+                             break
+                         end
+                     end
+                 end
+             end
+             if cG<cF then
+                 cz = tick_59+cy.Value cB:useAbility'place_scarab_hive'
+            end
+         end
+         task.wait(0.1)
+     until not cv.Enabled
+ end
+ cw = cv:CreateSlider{Name = 'Hives', Min = 1, Max = 10, Default = 3, Tooltip = [[Stops once this many of your hives are already standing nearby]]} cx = cv:CreateSlider{Name = 'Range',
+ Min = 5, Max = 100, Default = 40, Suffix = function(cz) return cz <= 1 and'stud'or'studs'
+end
+
+-- RPBRC/PotESP
+-- from KingVape
+
+t bObj or hooked[bObj]then
+     return
+ end
+ hooked[bObj]= true ScanBlocks(bObj) conns[#conns+1]= bObj.ChildAdded:Connect(function(ch) if IsPotAllowed(ch) then
+     task.defer(UpdateEntry, ch)
+ end
+ end
+) conns[#conns+1]= bObj.ChildRemoved:Connect(function(ch) RemoveEntry(ch)
+ end
+)
+ end
+ local function HookWorld(wObj) if not wObj or hooked[wObj]then
+     return
+ end
+ hooked[wObj]= true local bObj = wObj:FindFirstChild'Blocks'if bObj then
+     HookBlocks(bObj)
+ end
+ conns[#conns+1]= wObj.ChildAdded:Connect(function(ch) if ch.Name == 'Blocks'then
+     HookBlocks(ch)
+ end
+ end
+)
+ end
+ local function HookWorlds(wsObj) if not wsObj or hooked[wsObj]then
+     return
+ end
+ hooked[wsObj]= true for _, wObj in wsObj:GetChildren() do
+     HookWorld(wObj)
+ end
+ conns[#conns+1]= wsObj.ChildAdded:Connect(function(wObj) HookWorld(wObj)
+ end
+)
+ end
+ local function HookMap(mObj) if not mObj or hooked[mObj]then
+     return
+ end
+ hooked[mObj]= true local bObj = mObj:FindFirstChild'Blocks'if bObj then
+     HookBlocks(bObj)
+ end
+ local wsObj = mObj:FindFirstChild'Worlds'if wsObj then
+     HookWorlds(wsObj)
+ end
+ conns[#conns+1]= mObj.ChildAdded:Connect(function(ch) if ch.Name == 'Blocks'then
+     HookBlocks(ch)
+ elseif ch.Name == 'Worlds'then
+     HookWorlds(ch)
+ end
+ end
+)
+ end
+ local function RefreshAll() if not PotESP or not PotESP.Enabled then
+     return
+ end
+ for obj in table.clone(entries) do
+     UpdateEntry(obj)
+ end
+ local mObj = cw:FindFirstChild'Map'if mObj then
+     local bObj = mObj:FindFirstChild'Blocks'if bObj then
+         ScanBlocks(bObj)
+     end
+     local wsObj = mObj:FindFirstChild'Worlds'if wsObj then
+         for _, wObj in wsObj:GetChildren() do
+             local Blocks_3 = wObj:FindFirstChild'Blocks'if Blocks_3 then
+                 ScanBlocks(Blocks_3)
+             end
+         end
+     end
+ end
+ for _, inst in cu:GetTagged'block'do
+     if IsPotAllowed(inst) then
+         UpdateEntry(inst)
+     end
+ end
+ end
+ local lastTick = 0 PotESP = cs.Categories.Render:CreateModule{Name = 'PotESP', Function = function(enabled) if not enabled then
+     ClearAll() return
+ end
+ local mObj = cw:FindFirstChild'Map'if mObj then
+     HookMap(mObj)
+ end
+ conns[#conns+1]= cw.ChildAdded:Connect(function(ch) if ch.Name == 'Map'then
+     HookMap(ch)
+ end
+ end
+) conns[#conns+1]= cu:GetInstanceAddedSignal'block':Connect(function(inst) if IsPotAllowed(inst) then
+     task.defer(UpdateEntry, inst)
+ end
+ end
+) conns[#conns+1]= cu:GetInstanceRemovedSignal'block':Connect(function(inst) RemoveEntry(inst)
+ end
+) local stale ={} conns[#conns+1]= ct.RunService.Heartbeat:Connect(function() local now = os.clock() if now-lastTick<0.1 then
+     return
+ end
+ lastTick = now if next(entries)== nil then
+     return
+ end
+ local rootPos = nil if aT and aT.Alive and aT.RootPart then
+     rootPos = aT.RootPart.Position
+ else
+     local ch = ct.Players.LocalPlayer and ct.Players.LocalPlayer.Character local hrp = ch and ch:FindFirstChild'HumanoidRootPart'if hrp then
+         rootPos = hrp.Position
+     end
+ end
+ local maxD = MaxDistOpt and MaxDistOpt.Value or300 local checkMax = maxD<500 local showDist = DistOpt == nil or DistOpt.Enabled table.clear(stale) for obj,
+ rec in entries do
+     if not obj.Parent or not rec.Part or not rec.Part.Parent then
+         stale[#stale+1]= obj
+     else
+         local dist = rootPos and math.floor((rec.Part.Position-rootPos).Magnitude) or0 local inRange =(not checkMax) or(not rootPos) or(dist <= maxD) if rec.LastInRange ~= inRange then
+             rec.LastInRange = inRange rec.Gui.Enabled = inRange
+         end
+         if inRange then
+             local dVis = showDist and rootPos ~= nil if rec.LastDistVis ~= dVis then
+                 rec.LastDistVis = dVis rec.Dist.Visible = dVis
+             end
+             if dVis and rec.LastDist ~= dist then
+                 rec.LastDist = dist rec.Dist.Text = `{dist}m`
+            end
+         end
+     end
+ end
+ for debug = 1,#stale do
+     RemoveEntry(stale[debug])
+ end
+ end
+) RefreshAll()
+ end
+, Tooltip = 'KitESP-style floating icon tiles for BedWars desert pots (and Rainbow Pots of Gold)'} Background = PotESP:CreateToggle{Name = 'Background',
+ Default = true, Function = function(val) if BgColor and BgColor.Object then
+     BgColor.Object.Visible = val
+ end
+ local tr = 1-(val and(bgState.Opacity or0.5) or0) for _, rec in entries do
+     rec.Tile.BackgroundTransparency = tr
+ end
+ end
+} BgColor = PotESP:CreateColorSlider{Name = 'Background Color', DefaultValue = 0, DefaultOpacity = 0.5,
+ Darker = true, Function = function(Hue, Sat, Val, Opacity) bgState.Hue, bgState.Sat, bgState.Value, bgState.Opacity = Hue,
+ Sat, Val, Opacity local col = Color3.fromHSV(Hue, Sat, Val) local tr = 1-(Background and Background.Enabled and Opacity or0) for _,
+ rec in entries do
+     rec.Tile.BackgroundColor3 = col rec.Tile.BackgroundTransparency = tr
+ end
+ end
+} ScaleOpt = PotESP:CreateSlider{Name = 'Scale', Default = 1, Min = 0.1, Max = 2, Decimal = 10, Function = function(val) for _,
+ rec in entries do
+     rec.Gui.Size = UDim2.fromOffset(36*val, 36*val) rec.Tile.Size = UDim2.fromOffset(36*val, 36*val)
+ end
+ end
+} DistOpt = PotESP:CreateToggle{Name = 'Distance', Default = true, Function = function(val) for _, rec in entries do
+     rec.Dist.Visible = val
+ end
+ end
+, Tooltip = 'Shows distance in studs under each pot icon'} MaxDistOpt = PotESP:CreateSlider{Name = 'Max Distance',
+ Min = 50, Max = 500, Default = 300, Suffix = 'm', Tooltip = 'Maximum distance to display pots (500 = unlimited)'} RainbowOpt = PotESP:CreateToggle{Name = 'Rainbow Pots',
+ Default = true, Function = RefreshAll, Tooltip = 'Also shows Rainbow Pots of Gold in Lucky Block mode'} cs:Clean(function() ClearAll()
+ end
+) return PotESP
+ end
+) if cs then
+     K.PotESP = ct
+ else
+     warn([[[RPBRC] games/bedwars/main/options/Render/PotESP failed to load: ]].. tostring(ct))
+ end
+ end
+ do
+     local cs, ct = pcall(function() local cs = av.RPBRC local ct = K.Services local cu = K.Drawing local cv = K.isfolder local cw = K.makefolder local cx = K.isfile local cy = K.getcustomasset local cz = K.Boxes2 local cA = workspace.CurrentCamera local cB local cC,
+     cD, cE, cF, cG, cH, cI, cJ, cK, cL, cN, cO, cP, cQ, cR, cS, cT, cU, cV, c_, c0, c1, c2, c3, c4, c5, c6,
+     c7, c8, c9, da, db, dc, dd, de local df, dg, dh, di, dj, dk, dl, dm, dn, dp, dq, dr, ds local dt = Color3.new(1,
+     1, 1) local du = Color3.new() local dv = Color3.fromRGB(235, 77, 75) local dw = Color3.fromRGB(138, 192,
+     147) local dx = Vector3.new(0, 0,-0.5) local dy = Vector2.new(8, 7) local dz = Vector2.new(4, 3) local dA = Vector2.new(8,
+     4) local dB ={'rpbrc', 'rpbrc/assets', 'rpbrc/assets/devices'} local dC ={'Hand', 'Helmet', 'Chestplate',
+     'Boots', 'Kit'} local dD ={} local dE ={} local dF ={} local dG ={} local dH ={} local dI ={} local dJ ={} local dK ={} local dL ={} local dM ={} local dN ={} local dO ={} local dP ={} local dQ = false local dR ={} local dS = false local dT ={} local dU ={} local dV = 0 local dW ={} local dX ={} local dY ={} local dZ ={} local d_ ={} local d0 ={} local d1 local d2 = cz.Camera() local d3,
+     d4, d5, d6 =-1,-1,-1, dt local d7, d8, d9, ea =-1,-1,-1, dt local eb, ec, ed, ee =-1,-1,-1, dt local ef,
+     eg, eh, ei =-1,-1,-1, Color3.new(1, 0, 1) local ej = 0 local ek = 0 local el = 0 local em = 0 local en,
+     eo, ep, eq, er =-1,-1,-1,-1,-1 local es =-1 local et, eu, ev, ew =-1,-1,-1,-1 local ex local ey = ''local ez local eA ={} local eB = 0 local eC ={} local eD = 0 local eE = table.create(8,
+     0) local eF = table.create(8, 0) local eG = table.create(8, false) local eH = table.create(12) for eI = 1,
+     12 do
+         eH[eI]= `Line{eI}`
+    end
+     local eI ={} local eJ ={} for eK, eL in b7.Instances.EnchantMeta do
+         eI[`StatusEffect_{
+(c.gsub(eL.statusEffect,'_%d+$',''))}`]= eL.image
+     end
+     local eK ={PC = [[iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAA4UlEQVR42u3b0QnCMBRGYUdwhI7QERzBETpCR8gmjuAIHcFRHCGmcAuigoi1mvoduBTy1P+Q24f0ZrMBAGB15JzbUrtSaXyuMeA2Au4j5KHUUOqc70m1hmwiZBchjxHyVVINW7WPkGPAU56X9O2Q01btbtaXIi3Vj92TfhyqFXDVj/0b/ViPgNiyc/djVQLSB16EAAIIIIAAAggggAACCCCAAAII+G0B0wnQnNU+OCtcohp/SqAFfAQJIIAAAggggAACCCCAAAIIIIAAQ1LG5AxKGpU1LG1c3oUJV2YAAH/LBfMeOckRCjkUAAAAAElFTkSuQmCC]],
+     GAMEPAD = [[iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAACFklEQVR42u2aga2EIAyGGcERHMERHMERbgRGYANHcARGYARGcARG8LykL3kxpxRogffSLzG5y50CP21pQaUEQRAEQRAEQRAEQRAKOI5jOK+Z+Rp6HPhyXu6ox6etpYeBz5UH/k2IudXg16Mf1tp+7o/+8Ozx4WxgOq/Q0NxNxOU+fZu4Bj8iBu+hg9QW4i99iYkwcggQHdTl/2w+jog/nnrwL0wvGQUIP/4NMWhH3POiFGBvIICHmQ6/RHCX7+uDZe6Uga/I1DJigrusOuHJz8/P9uY5E4UAGtPRyDNSkyUTud9dfjc3z9EUAlgCATgsYED00VIIgIY4Bjjw8T0SAxy2T7m5fisBvvr8jUU8MZcIYDoRYC2oQwxr8vPFbFtngjRJEZhaT1iwSJtx75C7yfFfWFQn9f4neG2QW1y3ujT8FrrYL8Cmv0j2lNwcag/S9nNKXypMrVUowkhe/SFmfSHacKWwhldKo1thY+U5eFpNgmFLaSz0uEFZGJgDRfnLs+bWy00mblPzSrHvSntW1yw86DAVBChZGRxp+UtaeTFVqEnlcaH/B6WqHc4EljhQKICtKIBlC4Q9rf0cgZpT3bGiACOblWaWwU6p6qfTjq0sTrSCUHP2E88q82IUZFwOOfhJqWYvaGBPq13urpB+aGBrMfM3lrA9TJCmSj40ZGFLjy8qgdUu0Efd7NUZQRAEQRAE4Y/wBnsBtinwXjg/AAAAAElFTkSuQmCC]],
+     MOBILE = [[iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABp0lEQVR42u2ZgY2DMAxFGYERGIERGKEjZARGyAaMwAiMwAgdISNkhFyRUl3kS0UIh+22/0mRqgphxxj7OzQNAAAAAAAAAABQRAihf6zlsawCX2z0pec06sMvo+Dmx8QPLxWA7XcrsPmW+iEV+Y1JIAAT8WHkduBOHOiZa1DKXeL9G4gTK6PtldgepIrQQhy5Mdi8EZuLZAvqiDOOwaYjNjsNfTjFfoKto+3IkbbYFdSPP6sg29K25yTa7yvnDHkyM3HcxHpB0zeHi9eaNJDbPcl1Rps8ppXZZv6rYc2k/to0+uaDIfAxaAxAV5jiZ3Hilf9FDfCMGeDV1ICMJudkkt78HOSZv3nzMkHIjMMaGKVGUU30jcAwkqvQQ9Iaz7wq87PlRZ2x12kc9+BTJFIqFeFaKbYs1xlclhOBK9pIoUZopZ5++EetMFUG4JosOKD0bKZo1qhET4vagUzyV4+7eyzR2emkRPbxHjZz/LaHufLs7x1YJNJfE/4bhM/1wqji/deEYWt/SrEIAALwmaMv34gcZ4DnEfc7LavmwwkAAAAAAAAAAKCLH/FHYuGKpaeWAAAAAElFTkSuQmCC]]} local eL ={PC = 'pc_w1.png',
+     GAMEPAD = 'gamepad_w1.png', MOBILE = 'mobile_w1.png'} local eM ={PC = 'PC', GAMEPAD = 'Console', MOBILE = 'Mobile'} local eN ={} local eO ={} do
+         local N = [[ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/]]for O = 1,#N do
+             eO[string.byte(N, O)]= O-1
+         end
+     end
+     local function DecodeBase64(N) local O = if type(crypt)== 'table'then
+         crypt.base64decode or crypt.base64_decode
+     else
+         nil local P = if type(base64)== 'table'then
+             base64.decode
+         else
+             nil local Q = O or base64decode or base64_decode or P if type(Q)== 'function'then
+                 local R, S = pcall(Q, N) if R and type(S)== 'string'and#S>0 then
+                     return S
+                 end
+             end
+             local R = table.create((#N*3)// 4+1) local S = 0 local T = 0 local U = 0 for V = 1,#N do
+                 local W = eO[string.byte(N, V)]if W ~= nil then
+                     T = bit32.bor(bit32.lshift(T, 6), W) U+= 6 if U >= 8 then
+                         U-= 8 S+= 1 R[S]= string.char(bit32.band(bit32.rshift(T, U), 255))
+                     end
+                 end
+             end
+             return table.concat(R)
+         end
+         local function DeviceAsset(N) local O = eN[N]if O ~= nil then
+             return O
+         end
+         local P = eK[N]local Q = eL[N]if not P or not Q then
+             return''
+        end
+         local R = `rpbrc/assets/devices/{
+Q}`for S, T in dB do
+             if not cv(T) then
+                 pcall(cw, T)
+             end
+         end
+         if not cx(R) then
+             local DecodeBase64 = DecodeBase64(P) if#DecodeBase64>0 then
+                 pcall(ac, R, DecodeBase64)
+             end
+         end
+         local S = cy(R) eN[N]= S return S
+     end
+     local function KitLabel(N) local O = N:GetAttribute'PlayingAsKits'if typeof(O)~= 'string'or O == ''or O == 'none'or O == 'random'then
+         return''
+    end
+     local P = string.find(O, ',', 1, true) local Q = if P then
+         string.sub(O, 1, P-1)
+     else
+         O local R = b7.Instances.BedwarsKitMeta local type_134 = type(R)== 'table'and R[Q]or nil if type(type_134)== 'table'and type(type_134.name)== 'string'and type_134.name ~= ''then
+             return type_134.name
+         end
+         return(string.gsub(Q, '_', ' '))
+     end
+     local N ={} local O local P ={Main ={Class = 'Square', Filled = false, Thickness = 1, Transparency = 1,
+     ZIndex = 2}, Border ={Class = 'Square', Color = du, Filled = false, Thickness = 1, Transparency = 0.35,
+     ZIndex = 1}, Border2 ={Class = 'Square', Color = du, Filled = false, Thickness = 1, Transparency = 0.35,
+     ZIndex = 1}, HealthLine ={Class = 'Line', Thickness = 1, ZIndex = 2}, HealthBorder ={Class = 'Line', Color = du,
+     Thickness = 3, Transparency = 0.35, ZIndex = 1}, TextBKG ={Class = 'Square', Color = du, Filled = true,
+     Thickness = 1, Transparency = 0.35, ZIndex = 0}, Drop ={Class = 'Text', Center = true, Color = du, Size = 20,
+     ZIndex = 1}, Text ={Class = 'Text', Center = true, Size = 20, ZIndex = 2}, Edge ={Class = 'Line', Thickness = 1},
+     Bone ={Class = 'Line', Thickness = 2}, Skull ={Class = 'Circle', Filled = false, NumSides = 24, Thickness = 2}} local Q ={Vector3.new(1.5,
+     1, 1.5), Vector3.new(1.5,-1, 1.5), Vector3.new(-1.5, 1, 1.5), Vector3.new(-1.5,-1, 1.5), Vector3.new(1.5,
+     1,-1.5), Vector3.new(1.5,-1,-1.5), Vector3.new(-1.5, 1,-1.5), Vector3.new(-1.5,-1,-1.5)} local R ={{1,
+     2},{3, 4},{5, 6},{7, 8},{1, 3},{1, 5},{5, 7},{7, 3},{2, 4},{2, 6},{6, 8},{8, 4}} local S ={Neck ={'NeckTop',
+     'NeckBase'}, LeftClavicle ={'NeckBase', 'LeftShoulder'}, RightClavicle ={'NeckBase', 'RightShoulder'},
+     Spine ={'NeckBase', 'Waist'}, Tailbone ={'Waist', 'Pelvis'}, Hips ={'LeftHip', 'RightHip'}} local T ={NeckTop ={Part = 'Head',
+     Attachment = 'NeckRigAttachment'}, NeckBase ={Part = 'UpperTorso', Attachment = 'NeckRigAttachment'},
+     Waist ={Part = 'UpperTorso', Attachment = 'WaistRigAttachment'}} local U ={NeckTop ={Part = 'Head', Y =-0.5},
+     NeckBase ={Part = 'Torso', Y = 0.5}, Waist ={Part = 'Torso', Y =-0.25}} for V, W in{'Left', 'Right'} do
+         S[`{W}UpperArm`]={`{W}Shoulder`, `{W}Elbow`} S[`{W}Forearm`]={`{W}Elbow`, `{W}Hand`} S[`{W}Thigh`]={`{W}Hip`,
+         `{W}Knee`} S[`{W}Shin`]={`{W}Knee`, `{W}Ankle`} S[`{W}Foot`]={`{W}Ankle`, `{W}Toe`} T[`{W}Shoulder`]={Part = `{W}UpperArm`,
+         Attachment = `{W}ShoulderRigAttachment`} T[`{W}Elbow`]={Part = `{W}LowerArm`, Attachment = `{W}ElbowRigAttachment`} T[`{W}Hand`]={Part = `{W}Hand`,
+         Y = 0} T[`{W}Hip`]={Part = `{W}UpperLeg`, Attachment = `{W}HipRigAttachment`} T[`{W}Knee`]={Part = `{W}LowerLeg`,
+         Attachment = `{W}KneeRigAttachment`} T[`{W}Ankle`]={Part = `{W}Foot`, Attachment = `{W}AnkleRigAttachment`} T[`{W}Toe`]={Part = `{W}Foot`,
+         Y =-0.5, Z =-0.5} U[`{W}Shoulder`]={Part = `{W} Arm`, Y = 0.5} U[`{W}Elbow`]={Part = `{W} Arm`, Y = 0} U[`{W}Hand`]={Part = `{W} Arm`,
+         Y =-0.5} U[`{W}Hip`]={Part = `{W} Leg`, Y = 0.5} U[`{W}Knee`]={Part = `{W} Leg`, Y = 0} U[`{W}Ankle`]={Part = `{W} Leg`,
+         Y =-0.5} U[`{W}Toe`]={Part = `{W} Leg`, Y =-0.5, Z =-0.5}
+     end
+     local V = RaycastParams.new() V.FilterType = Enum.RaycastFilterType.Exclude V.RespectCanCollide = true local function RebuildHighlightSet() table.clear(dP) dQ = false if dr then
+         for W, X in dr.ListEnabled do
+             local Y = string.lower(X) if Y ~= ''then
+                 dP[Y]= true dQ = true
+             end
+         end
+     end
+     table.clear(dZ)
+ end
+ local function RebuildInventorySet() table.clear(dR) dS = false if dp then
+     for W, X in dp.ListEnabled do
+         dR[X]= true dS = true
+     end
+ end
+ end
+ local function IsHighlighted(W) if not dQ then
+     return false
+ end
+ return dP[string.lower(W.Name)]== true or dP[string.lower(W.DisplayName)]== true
+ end
+ local function Shade(W, X) local Y = dM[W]if Y and Y.Expires>X then
+     return Y.Color
+ end
+ local _ local eP = W:GetAttribute'Team'if eP ~= nil then
+     local tostring_13 = tostring(eP) local eR = b7.Controllers.Store:getState().Game.teams if eR then
+         for eS, eT in eR do
+             if tostring(eT.id)== tostring_13 and typeof(eT.color)== 'Color3'then
+                 _ = eT.color break
+             end
+         end
+     end
+ end
+ if not _ then
+     local eQ = W.Team local eR = if W.TeamColor.Name ~= 'White'then
+         W.TeamColor
+     elseif eQ and eQ.TeamColor.Name ~= 'White'then
+         eQ.TeamColor
+     else
+         nil _ = eR and eR.Color or nil
+     end
+     if Y then
+         Y.Expires = X+1 Y.Color = _
+     else
+         dM[W]={Expires = X+1, Color = _}
+     end
+     return _
+ end
+ local function RequestRank(eP) return b7.Controllers.ClientScript:Get'FetchRanks':CallServer{eP}
+ end
+ local function FetchRank(eP) if eJ[eP]~= nil then
+     return
+ end
+ eJ[eP]= ''task.spawn(function() local eQ, eR = pcall(RequestRank, eP.UserId) local eS = eQ and type(eR)== 'table'and eR[1]and eR[1].rankDivision or nil if eP.Parent then
+     local eT = eS and b7.Instances.RankMeta[eS]eJ[eP]= eT and eT.image or''
+end
+
+-- RPBRC/ESPFarmer
+-- from KingVape
+
+Name]then
+         UpdateEntry(cP)
+     end
+ end
+ end
+ local function HookBlocks(cN) if not cN or cHooked[cN]then
+     return
+ end
+ cHooked[cN]= true ScanBlocks(cN) cL[#cL+1]= cN.ChildAdded:Connect(function(cO) if cH[cO.Name]then
+     task.defer(UpdateEntry, cO)
+ end
+ end
+) cL[#cL+1]= cN.ChildRemoved:Connect(function(cO) RemoveEntry(cO)
+ end
+)
+ end
+ local function HookWorld(wObj) if not wObj or cHooked[wObj]then
+     return
+ end
+ cHooked[wObj]= true local bObj = wObj:FindFirstChild'Blocks'if bObj then
+     HookBlocks(bObj)
+ end
+ cL[#cL+1]= wObj.ChildAdded:Connect(function(cP) if cP.Name == 'Blocks'then
+     HookBlocks(cP)
+ end
+ end
+)
+ end
+ local function HookWorlds(wsObj) if not wsObj or cHooked[wsObj]then
+     return
+ end
+ cHooked[wsObj]= true for _, wObj in wsObj:GetChildren() do
+     HookWorld(wObj)
+ end
+ cL[#cL+1]= wsObj.ChildAdded:Connect(function(wObj) HookWorld(wObj)
+ end
+)
+ end
+ local function HookMap(cN) if not cN or cHooked[cN]then
+     return
+ end
+ cHooked[cN]= true local Blocks = cN:FindFirstChild'Blocks'if Blocks then
+     HookBlocks(Blocks)
+ end
+ local wsObj = cN:FindFirstChild'Worlds'if wsObj then
+     HookWorlds(wsObj)
+ end
+ cL[#cL+1]= cN.ChildAdded:Connect(function(cP) if cP.Name == 'Blocks'then
+     HookBlocks(cP)
+ elseif cP.Name == 'Worlds'then
+     HookWorlds(cP)
+ end
+ end
+)
+ end
+ local function RefreshAll() if not cy or not cy.Enabled then
+     return
+ end
+ for cN in table.clone(cK) do
+     UpdateEntry(cN)
+ end
+ local Map_2 = cw:FindFirstChild'Map'if Map_2 then
+     local Blocks = Map_2:FindFirstChild'Blocks'if Blocks then
+         ScanBlocks(Blocks)
+     end
+     local wsObj = Map_2:FindFirstChild'Worlds'if wsObj then
+         for _, wObj in wsObj:GetChildren() do
+             local bObj = wObj:FindFirstChild'Blocks'if bObj then
+                 ScanBlocks(bObj)
+             end
+         end
+     end
+ end
+ for _, cQ in cu:GetTagged'HarvestableCrop'do
+     if cH[cQ.Name]then
+         UpdateEntry(cQ)
+     end
+ end
+ end
+ cy = cs.Categories.Render:CreateModule{Name = 'ESPFarmer', Function = function(cN) if not cN then
+     ClearAll() return
+ end
+ local Blocks = cw:FindFirstChild'Map'if Blocks then
+     HookMap(Blocks)
+ end
+ cL[#cL+1]= cw.ChildAdded:Connect(function(cP) if cP.Name == 'Map'then
+     HookMap(cP)
+ end
+ end
+) cL[#cL+1]= cu:GetInstanceAddedSignal'HarvestableCrop':Connect(function(cP) if cH[cP.Name]then
+     task.defer(UpdateEntry, cP)
+ end
+ end
+) cL[#cL+1]= cu:GetInstanceRemovedSignal'HarvestableCrop':Connect(function(cP) if cH[cP.Name]then
+     task.defer(UpdateEntry, cP)
+ end
+ end
+) RefreshAll()
+ end
+, Tooltip = 'Draws 3D hitbox boxes around Farmer Cletus crops (Carrots, Melons, Pumpkins) through walls'} cz = cy:CreateColorSlider{Name = 'Color',
+ DefaultHue = 0.35, DefaultSat = 0.9, DefaultValue = 1, Function = function(cN, Blocks, cP) cI = Color3.fromHSV(cN,
+ Blocks, cP) for _, cR in cK do
+     cR.Box.Color3 = cI cR.Out.Color3 = cI
+ end
+ end
+} cA = cy:CreateSlider{Name = 'Transparency', Min = 0, Max = 1, Default = 0.55, Decimal = 100, Function = function(cN) cJ = cN for _,
+ cP in cK do
+     cP.Box.Transparency = cN
+ end
+ end
+, Tooltip = 'Hitbox fill transparency (1 = wireframe outline only)'} cB = cy:CreateToggle{Name = 'Outline',
+ Default = true, Function = function(cN) for _, cP in cK do
+     cP.Out.Visible = cN
+ end
+ end
+, Tooltip = 'Draws a crisp hitbox outline around each crop'} cC = cy:CreateToggle{Name = 'Ready Only',
+ Default = true, Function = RefreshAll, Tooltip = 'Only highlight crops that are fully grown and ready to harvest'} cD = cy:CreateDropdown{Name = 'Filter',
+ List ={'All', 'Enemy Only', 'Own Only'}, Default = 'All', Function = RefreshAll, Tooltip = 'Which players crops to highlight'} cE = cy:CreateToggle{Name = 'Carrots',
+ Default = true, Function = RefreshAll} cF = cy:CreateToggle{Name = 'Melons', Default = true, Function = RefreshAll} cG = cy:CreateToggle{Name = 'Pumpkins',
+ Default = true, Function = RefreshAll} cs:Clean(function() ClearAll() cM:Destroy()
+ end
+)
+ end
+) if cs then
+     K.ESPFarmer = ct
+ else
+     warn([[[RPBRC] games/bedwars/main/options/Render/ESPFarmer failed to load: ]].. tostring(ct))
+ end
+ end
+ do
+     local cs, ct = pcall(function() local cs = av.RPBRC local ct = K.Services local cu = ct.CollectionService local rs = ct.ReplicatedStorage local workspace = workspace local PotESP,
+     Background, BgColor, ScaleOpt, DistOpt, MaxDistOpt, RainbowOpt local bgState ={Hue = 0, Sat = 0, Value = 0,
+     Opacity = 0.5} local entries ={} local conns ={} local function IsPotAllowed(obj) if not obj then
+         return false
+     end
+     local nm = obj.Name if nm == 'desert_pot'then
+         return true
+     end
+     if nm == 'rainbow_pot_of_gold'and(RainbowOpt == nil or RainbowOpt.Enabled) then
+         return true
+     end
+     return false
+ end
+ local function GetPart(obj) if obj:IsA'BasePart'then
+     return obj
+ end
+ local Ray = obj:FindFirstChild'Root'if Ray and Ray:IsA'BasePart'then
+     return Ray
+ end
+ if obj:IsA'Model'and obj.PrimaryPart then
+     return obj.PrimaryPart
+ end
+ return obj:FindFirstChildWhichIsA('BasePart', true)
+ end
+ local function RemoveEntry(obj) local rec = entries[obj]if not rec then
+     return
+ end
+ entries[obj]= nil if rec.Gui then
+     rec.Gui:Destroy()
+ end
+ if rec.Conn then
+     rec.Conn:Disconnect()
+ end
+ end
+ local function BuildPotViewport(obj, sc, bgCol, bgTrans) local vp = Instance.new'ViewportFrame'vp.Name = 'PotTile'vp.Size = UDim2.fromOffset(36*sc,
+ 36*sc) vp.Position = UDim2.fromScale(0.5, 0.5) vp.AnchorPoint = Vector2.new(0.5, 0.5) vp.BackgroundColor3 = bgCol vp.BackgroundTransparency = bgTrans vp.BorderSizePixel = 0 vp.Ambient = Color3.fromRGB(220,
+ 210, 200) vp.LightColor = Color3.fromRGB(255, 250, 240) vp.LightDirection = Vector3.new(-1,-1,-1) local corner = Instance.new'UICorner'corner.CornerRadius = UDim.new(0,
+ 4) corner.Parent = vp local liveMesh = obj:FindFirstChild('urn', true) or obj:FindFirstChildWhichIsA('MeshPart',
+ true) local liveColor = liveMesh and liveMesh.Color or nil local assets = rs:FindFirstChild'Assets'local blocks = assets and assets:FindFirstChild'Blocks'local tpl = blocks and blocks:FindFirstChild(obj.Name) local src = tpl or obj local ok,
+ clone = pcall(function() return src:Clone()
+ end
+) if ok and clone then
+     for _, dObj in clone:GetDescendants() do
+         if dObj:IsA'BaseScript'or dObj:IsA'Sound'or dObj:IsA'ProximityPrompt'then
+             dObj:Destroy()
+         elseif dObj:IsA'BasePart'then
+             dObj.Anchored = true dObj.CanCollide = false if dObj.Name == 'Root'and dObj:FindFirstChildWhichIsA('BasePart') then
+                 dObj.Transparency = 1
+             end
+         end
+     end
+     if liveColor then
+         local urn = clone:FindFirstChild('urn', true) or clone:FindFirstChildWhichIsA('MeshPart', true) if urn then
+             urn.Color = liveColor
+         end
+     end
+     local sz if clone:IsA'Model'then
+         clone:PivotTo(CFrame.new(0, 0, 0)) local _, bs = clone:GetBoundingBox() sz = bs
+     elseif clone:IsA'BasePart'then
+         clone.Anchored = true clone.CanCollide = false clone.CFrame = CFrame.new(0, 0, 0) sz = clone.Size
+     else
+         sz = Vector3.new(3, 3.4, 3)
+     end
+     clone.Parent = vp local cam = Instance.new'Camera'cam.FieldOfView = 42 local maxDim = math.max(sz.X, sz.Y,
+     sz.Z, 2.5) cam.CFrame = CFrame.lookAt(Vector3.new(maxDim*0.45, sz.Y*0.35, maxDim*1.45), Vector3.new(0,
+     0, 0)) cam.Parent = vp vp.CurrentCamera = cam
+ end
+ return vp
+ end
+ local function UpdateEntry(obj) if not PotESP or not PotESP.Enabled then
+     RemoveEntry(obj) return
+ end
+ if not obj or not obj.Parent or not obj:IsDescendantOf(cw) or not IsPotAllowed(obj) then
+     RemoveEntry(obj) return
+ end
+ local part = GetPart(obj) if not part then
+     RemoveEntry(obj) return
+ end
+ local ScaleOpt = ScaleOpt and ScaleOpt.Value or1 local bgOn = Background == nil or Background.Enabled local bgCol = Color3.fromHSV(bgState.Hue or0,
+ bgState.Sat or0, bgState.Value or0) local bgTrans = 1-(bgOn and(bgState.Opacity or0.5) or0) local showDist = DistOpt == nil or DistOpt.Enabled local rec = entries[obj]if not rec then
+     local bb = Instance.new'BillboardGui'bb.Name = obj.Name bb.Adornee = part bb.AlwaysOnTop = true bb.ClipsDescendants = false bb.StudsOffsetWorldSpace = Vector3.new(0,
+     3, 0) bb.Size = UDim2.fromOffset(36*ScaleOpt, 36*ScaleOpt) bb.Parent = cs.Ui.Gui local BuildPotViewport = BuildPotViewport(obj,
+     ScaleOpt, bgCol, bgTrans) BuildPotViewport.Parent = bb local distLbl = Instance.new'TextLabel'distLbl.Name = 'Dist'distLbl.Size = UDim2.fromOffset(60,
+     14) distLbl.Position = UDim2.new(0.5, 0, 1, 2) distLbl.AnchorPoint = Vector2.new(0.5, 0) distLbl.BackgroundTransparency = 1 distLbl.Font = Enum.Font.GothamBold distLbl.TextSize = 11 distLbl.TextColor3 = Color3.fromRGB(255,
+     255, 255) distLbl.TextStrokeTransparency = 0.35 distLbl.Text = ''distLbl.Visible = showDist distLbl.Parent = bb rec ={Part = part,
+     Gui = bb, Tile = BuildPotViewport, Dist = distLbl, Conn = obj.AncestryChanged:Connect(function() if not obj:IsDescendantOf(cw) then
+         RemoveEntry(obj)
+     end
+ end
+)} entries[obj]= rec
+ else
+     rec.Part = part rec.Gui.Adornee = part rec.Gui.Size = UDim2.fromOffset(36*ScaleOpt, 36*ScaleOpt) rec.Tile.Size = UDim2.fromOffset(36*ScaleOpt,
+     36*ScaleOpt) rec.Tile.BackgroundColor3 = bgCol rec.Tile.BackgroundTransparency = bgTrans rec.Dist.Visible = showDist
+ end
+ end
+ local function ClearConns() for _, cObj in conns do
+     if cObj.Connected then
+         cObj:Disconnect()
+     end
+ end
+ table.clear(conns)
+ end
+ local hooked ={} local function ClearAll() ClearConns() table.clear(hooked) for obj in table.clone(entries) do
+     RemoveEntry(obj)
+ end
+ end
+ local function ScanBlocks(bObj) if not bObj then
+     return
+ end
+ for _, ch in bObj:GetChildren() do
+     if IsPotAllowed(ch) then
+         UpdateEntry(ch)
+     end
+ end
+ end
+ local function HookBlocks(bObj) if not bObj or hooked[bObj]then
+     return
+ end
+ hooked[bObj]= true ScanBlocks(bObj) conns[#conns+1]= bObj.ChildAdded:Connect(function(ch) if IsPotAllowed(ch) then
+     task.defer(UpdateEntry, ch)
+ end
+ end
+) conns[#conns+1]= bObj.ChildRemoved:Connect(function(ch) RemoveEntry(ch)
+ end
+)
+ end
+ local function HookWorld(wObj) if not wObj or hooked[wObj]then
+     return
+ end
+ hooked[wObj]= true local bObj = wObj:FindFirstChild'Blocks'if bObj then
+     HookBlocks(bObj)
+ end
+ conns[#conns+1]= wObj.ChildAdded:Connect(function(ch) if ch.Name == 'Blocks'then
+     HookBlocks(ch)
+ end
+ end
+)
+ end
+ local function HookWorlds(wsObj) if not wsObj or hooked[wsObj]then
+     return
+ end
+ hooked[wsObj]= true for _, wObj in wsObj:GetChildren() do
+     HookWorld(wObj)
+ end
+ conns[#conns+1]= wsObj.ChildAdded:Connect(function(wObj) HookWorld(wObj)
+ end
+)
+ end
+ local function HookMap(mObj) if not mObj or hooked[mObj]then
+     return
+ end
+ hooked[mObj]= true local bObj = mObj:FindFirstChild'Blocks'if bObj then
+     HookBlocks(bObj)
+ end
+ local wsObj = mObj:FindFirstChild'Worlds'if wsObj then
+     HookWorlds(wsObj)
+ end
+ conns[#conns+1]= mObj.ChildAdded:Connect(function(ch) if ch.Name == 'Blocks'then
+     HookBlocks(ch)
+ elseif ch.Name == 'Worlds'then
+     HookWorlds(ch)
+ end
+ end
+)
+ end
+ local function RefreshAll() if not PotESP or not PotESP.Enabled then
+     return
+ end
+ for obj in table.clone(entries) do
+     UpdateEntry(obj)
+ end
+ local mObj = cw:FindFirstChild'Map'if mObj then
+     local bObj = mObj:FindFirstChild'Blocks'if bObj then
+         ScanBlocks(bObj)
+     end
+     local wsObj = mObj:FindFirstChild'Worlds'if wsObj then
+         for _, wObj in wsObj:GetChildren() do
+             local Blocks_3 = wObj:FindFirstChild'Blocks'if Blocks_3 then
+                 ScanBlocks(Blocks_3)
+             end
+         end
+     end
+ end
+ for _, inst in cu:GetTagged'block'do
+     if IsPotAllowed(inst) then
+         UpdateEntry(inst)
+     end
+ end
+ end
+ local lastTick = 0 PotESP = cs.Categories.Render:CreateModule{Name = 'PotESP', Function = function(enabled) if not enabled then
+     ClearAll() return
+ end
+ local mObj = cw:FindFirstChild'Map'if mObj then
+     HookMap(mObj)
+ end
+ conns[#conns+1]= cw.ChildAdded:Connect(function(ch) if ch.Name == 'Map'then
+     HookMap(ch)
+ end
+ end
+) conns[#conns+1]= cu:GetInstanceAddedSignal'block':Connect(function(inst) if IsPotAllowed(inst) then
+     task.defer(UpdateEntry, inst)
+ end
+ end
+) conns[#conns+1]= cu:GetInstanceRemovedSignal'block':Connect(function(inst) RemoveEntry(inst)
+ end
+) local stale ={} conns[#conns+1]= ct.RunService.Heartbeat:Connect(function() local now = os.clock() if now-lastTick<0.1 then
+     return
+ end
+ lastTick = now if next(entries)== nil then
+     return
+ end
+ local rootPos = nil if aT and aT.Alive and aT.RootPart then
+     rootPos = aT.RootPart.Position
+ else
+     local ch = ct.Players.LocalPlayer and ct.Players.LocalPlayer.Character local hrp = ch and ch:FindFirstChild'HumanoidRootPart'if hrp then
+         rootPos = hrp.Position
+     end
+ end
+ local maxD = MaxDistOpt and MaxDistOpt.Value or300 local checkMax = maxD<500 local showDist = DistOpt == nil or DistOpt.Enabled table.clear(stale) for obj,
+ rec in entries do
+     if not obj.Parent or not rec.Part or not rec.Part.Parent then
+         stale[#stale+1]= obj
+     else
+         local dist = rootPos and math.floor((rec.Part.Position-rootPos).Magnitude) or0 local inRange =(not checkMax) or(not rootPos) or(dist <= maxD) if rec.LastInRange ~= inRange then
+             rec.LastInRange = inRange rec.Gui.Enabled = inRange
+         end
+         if inRange then
+             local dVis = showDist and rootPos ~= nil if rec.LastDistVis ~= dVis then
+                 rec.LastDistVis = dVis rec.Dist.Visible = dVis
+             end
+             if dVis and rec.LastDist ~= dist then
+                 rec.LastDist = dist rec.Dist.Text = `{dist}m`
+            end
+         end
+     end
+ end
+ for debug = 1,#stale do
+     RemoveEntry(stale[debug])
+ end
+ end
+) RefreshAll()
+ end
+, Tooltip = 'KitESP-style floating icon tiles for BedWars desert pots (and Rainbow Pots of Gold)'} Background = PotESP:CreateToggle{Name = 'Background',
+ Default = true, Function = function(val) if BgColor and BgColor.Object then
+     BgColor.Object.Visible = val
+ end
+ local tr = 1-(val and(bgState.Opacity or0.5) or0) for _, rec in entries do
+     rec.Tile.BackgroundTransparency = tr
+ end
+ end
+} BgColor = PotESP:CreateColorSlider{Name = 'Background Color', DefaultValue = 0, DefaultOpacity = 0.5,
+ Darker = true, Function = function(Hue, Sat, Val, Opacity) bgState.Hue, bgState.Sat, bgState.Value, bgState.Opacity = Hue,
+ Sat, Val, Opacity local col = Color3.fromHSV(Hue, Sat, Val) local tr = 1-(Background and Background.Enabled and Opacity or0) for _,
+ rec in entries do
+     rec.Tile.BackgroundColor3 = col rec.Tile.BackgroundTransparency = tr
+ end
+ end
+} ScaleOpt = PotESP:CreateSlider{Name = 'Scale', Default = 1, Min = 0.1, Max = 2, Decimal = 10, Function = function(val) for _,
+ rec in entries do
+     rec.Gui.Size = UDim2.fromOffset(36*val, 36*val) rec.Tile.Size = UDim2.fromOffset(36*val, 36*val)
+ end
+ end
+} DistOpt = PotESP:CreateToggle{Name = 'Distance', Default = true, Function = function(val) for _, rec in entries do
+     rec.Dist.Visible = val
+ end
+ end
+, Tooltip = 'Shows distance in studs under each pot icon'} MaxDistOpt = PotESP:CreateSlider{Name = 'Max Distance',
+ Min = 50, Max = 500, Default = 300, Suffix = 'm', Tooltip = 'Maximum distance to display pots (500 = unlimited)'} RainbowOpt = PotESP:CreateToggle{Name = 'Rainbow Pots',
+ Default = true, Function = RefreshAll, Tooltip = 'Also shows Rainbow Pots of Gold in Lucky Block mode'} cs:Clean(function() ClearAll()
+ end
+) return PotESP
+ end
+) if cs then
+     K.PotESP = ct
+ else
+     warn([[[RPBRC] games/bedwars/main/options/Render/PotESP failed to load: ]].. tostring(ct))
+ end
+ end
+ do
+     local cs, ct = pcall(function() local cs = av.RPBRC local ct = K.Services local cu = K.Drawing local cv = K.isfolder local cw = K.makefolder local cx = K.isfile local cy = K.getcustomasset local cz = K.Boxes2 local cA = workspace.CurrentCamera local cB local cC,
+     cD, cE, cF, cG, cH, cI, cJ, cK, cL, cN, cO, cP, cQ, cR, cS, cT, cU, cV, c_, c0, c1, c2, c3, c4, c5, c6,
+     c7, c8, c9, da, db, dc, dd, de local df, dg, dh, di, dj, dk, dl, dm, dn, dp, dq, dr, ds local dt = Color3.new(1,
+     1, 1) local du = Color3.new() local dv = Color3.fromRGB(235, 77, 75) local dw = Color3.fromRGB(138, 192,
+     147) local dx = Vector3.new(0, 0,-0.5) local dy = Vector2.new(8, 7) local dz = Vector2.new(4, 3) local dA = Vector2.new(8,
+     4) local dB ={'rpbrc', 'rpbrc/assets', 'rpbrc/assets/devices'} local dC ={'Hand', 'Helmet', 'Chestplate',
+     'Boots', 'Kit'} local dD ={} local dE ={} local dF ={} local dG ={} local dH ={} local dI ={} local dJ ={} local dK ={} local dL ={} local dM ={} local dN ={} local dO ={} local dP ={} local dQ = false local dR ={} local dS = false local dT ={} local dU ={} local dV = 0 local dW ={} local dX ={} local dY ={} local dZ ={} local d_ ={} local d0 ={} local d1 local d2 = cz.Camera() local d3,
+     d4, d5, d6 =-1,-1,-1, dt local d7, d8, d9, ea =-1,-1,-1, dt local eb, ec, ed, ee =-1,-1,-1, dt local ef,
+     eg, eh, ei =-1,-1,-1, Color3.new(1, 0, 1) local ej = 0 local ek = 0 local el = 0 local em = 0 local en,
+     eo, ep, eq, er =-1,-1,-1,-1,-1 local es =-1 local et, eu, ev, ew =-1,-1,-1,-1 local ex local ey = ''local ez local eA ={} local eB = 0 local eC ={} local eD = 0 local eE = table.create(8,
+     0) local eF = table.create(8, 0) local eG = table.create(8, false) local eH = table.create(12) for eI = 1,
+     12 do
+         eH[eI]= `Line{eI}`
+    end
+     local eI ={} local eJ ={} for eK, eL in b7.Instances.EnchantMeta do
+         eI[`StatusEffect_{
+(c.gsub(eL.statusEffect,'_%d+$',''))}`]= eL.image
+     end
+     local eK ={PC = [[iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAA4UlEQVR42u3b0QnCMBRGYUdwhI7QERzBETpCR8gmjuAIHcFRHCGmcAuigoi1mvoduBTy1P+Q24f0ZrMBAGB15JzbUrtSaXyuMeA2Au4j5KHUUOqc70m1hmwiZBchjxHyVVINW7WPkGPAU56X9O2Q01btbtaXIi3Vj92TfhyqFXDVj/0b/ViPgNiyc/djVQLSB16EAAIIIIAAAggggAACCCCAAAII+G0B0wnQnNU+OCtcohp/SqAFfAQJIIAAAggggAACCCCAAAIIIIAAQ1LG5AxKGpU1LG1c3oUJV2YAAH/LBfMeOckRCjkUAAAAAElFTkSuQmCC]],
+     GAMEPAD = [[iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAACFklEQVR42u2aga2EIAyGGcERHMERHMERbgRGYANHcARGYARGcARG8LykL3kxpxRogffSLzG5y50CP21pQaUEQRAEQRAEQRAEQRAKOI5jOK+Z+Rp6HPhyXu6ox6etpYeBz5UH/k2IudXg16Mf1tp+7o/+8Ozx4WxgOq/Q0NxNxOU+fZu4Bj8iBu+hg9QW4i99iYkwcggQHdTl/2w+jog/nnrwL0wvGQUIP/4NMWhH3POiFGBvIICHmQ6/RHCX7+uDZe6Uga/I1DJigrusOuHJz8/P9uY5E4UAGtPRyDNSkyUTud9dfjc3z9EUAlgCATgsYED00VIIgIY4Bjjw8T0SAxy2T7m5fisBvvr8jUU8MZcIYDoRYC2oQwxr8vPFbFtngjRJEZhaT1iwSJtx75C7yfFfWFQn9f4neG2QW1y3ujT8FrrYL8Cmv0j2lNwcag/S9nNKXypMrVUowkhe/SFmfSHacKWwhldKo1thY+U5eFpNgmFLaSz0uEFZGJgDRfnLs+bWy00mblPzSrHvSntW1yw86DAVBChZGRxp+UtaeTFVqEnlcaH/B6WqHc4EljhQKICtKIBlC4Q9rf0cgZpT3bGiACOblWaWwU6p6qfTjq0sTrSCUHP2E88q82IUZFwOOfhJqWYvaGBPq13urpB+aGBrMfM3lrA9TJCmSj40ZGFLjy8qgdUu0Efd7NUZQRAEQRAE4Y/wBnsBtinwXjg/AAAAAElFTkSuQmCC]],
+     MOBILE = [[iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABp0lEQVR42u2ZgY2DMAxFGYERGIERGKEjZARGyAaMwAiMwAgdISNkhFyRUl3kS0UIh+22/0mRqgphxxj7OzQNAAAAAAAAAABQRAihf6zlsawCX2z0pec06sMvo+Dmx8QPLxWA7XcrsPmW+iEV+Y1JIAAT8WHkduBOHOiZa1DKXeL9G4gTK6PtldgepIrQQhy5Mdi8EZuLZAvqiDOOwaYjNjsNfTjFfoKto+3IkbbYFdSPP6sg29K25yTa7yvnDHkyM3HcxHpB0zeHi9eaNJDbPcl1Rps8ppXZZv6rYc2k/to0+uaDIfAxaAxAV5jiZ3Hilf9FDfCMGeDV1ICMJudkkt78HOSZv3nzMkHIjMMaGKVGUU30jcAwkqvQQ9Iaz7wq87PlRZ2x12kc9+BTJFIqFeFaKbYs1xlclhOBK9pIoUZopZ5++EetMFUG4JosOKD0bKZo1qhET4vagUzyV4+7eyzR2emkRPbxHjZz/LaHufLs7x1YJNJfE/4bhM/1wqji/deEYWt/SrEIAALwmaMv34gcZ4DnEfc7LavmwwkAAAAAAAAAAKCLH/FHYuGKpaeWAAAAAElFTkSuQmCC]]} local eL ={PC = 'pc_w1.png',
+     GAMEPAD = 'gamepad_w1.png', MOBILE = 'mobile_w1.png'} local eM ={PC = 'PC', GAMEPAD = 'Console', MOBILE = 'Mobile'} local eN ={} local eO ={} do
+         local N = [[ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/]]for O = 1,#N do
+             eO[string.byte(N, O)]= O-1
+         end
+     end
+     local function DecodeBase64(N) local O = if type(crypt)== 'table'then
+         crypt.base64decode or crypt.base64_decode
+     else
+         nil local P = if type(base64)== 'table'then
+             base64.decode
+         else
+             nil local Q = O or base64decode or base64_decode or P if type(Q)== 'function'then
+                 local R, S = pcall(Q, N) if R and type(S)== 'string'and#S>0 then
+                     return S
+                 end
+             end
+             local R = table.create((#N*3)// 4+1) local S = 0 local T = 0 local U = 0 for V = 1,#N do
+                 local W = eO[string.byte(N, V)]if W ~= nil then
+                     T = bit32.bor(bit32.lshift(T, 6), W) U+= 6 if U >= 8 then
+                         U-= 8 S+= 1 R[S]= string.char(bit32.band(bit32.rshift(T, U), 255))
+                     end
+                 end
+             end
+             return table.concat(R)
+         end
+         local function DeviceAsset(N) local O = eN[N]if O ~= nil then
+             return O
+         end
+         local P = eK[N]local Q = eL[N]if not P or not Q then
+             return''
+        end
+         local R = `rpbrc/assets/devices/{
+Q}`for S, T in dB do
+             if not cv(T) then
+                 pcall(cw, T)
+             end
+         end
+         if not cx(R) then
+             local DecodeBase64 = DecodeBase64(P) if#DecodeBase64>0 then
+                 pcall(ac, R, DecodeBase64)
+             end
+         end
+         local S = cy(R) eN[N]= S return S
+     end
+     local function KitLabel(N) local O = N:GetAttribute'PlayingAsKits'if typeof(O)~= 'string'or O == ''or O == 'none'or O == 'random'then
+         return''
+    end
+     local P = string.find(O, ',', 1, true) local Q = if P then
+         string.sub(O, 1, P-1)
+     else
+         O local R = b7.Instances.BedwarsKitMeta local type_134 = type(R)== 'table'and R[Q]or nil if type(type_134)== 'table'and type(type_134.name)== 'string'and type_134.name ~= ''then
+             return type_134.name
+         end
+         return(string.gsub(Q, '_', ' '))
+     end
+     local N ={} local O local P ={Main ={Class = 'Square', Filled = false, Thickness = 1, Transparency = 1,
+     ZIndex = 2}, Border ={Class = 'Square', Color = du, Filled = false, Thickness = 1, Transparency = 0.35,
+     ZIndex = 1}, Border2 ={Class = 'Square', Color = du, Filled = false, Thickness = 1, Transparency = 0.35,
+     ZIndex = 1}, HealthLine ={Class = 'Line', Thickness = 1, ZIndex = 2}, HealthBorder ={Class = 'Line', Color = du,
+     Thickness = 3, Transparency = 0.35, ZIndex = 1}, TextBKG ={Class = 'Square', Color = du, Filled = true,
+     Thickness = 1, Transparency = 0.35, ZIndex = 0}, Drop ={Class = 'Text', Center = true, Color = du, Size = 20,
+     ZIndex = 1}, Text ={Class = 'Text', Center = true, Size = 20, ZIndex = 2}, Edge ={Class = 'Line', Thickness = 1},
+     Bone ={Class = 'Line', Thickness = 2}, Skull ={Class = 'Circle', Filled = false, NumSides = 24, Thickness = 2}} local Q ={Vector3.new(1.5,
+     1, 1.5), Vector3.new(1.5,-1, 1.5), Vector3.new(-1.5, 1, 1.5), Vector3.new(-1.5,-1, 1.5), Vector3.new(1.5,
+     1,-1.5), Vector3.new(1.5,-1,-1.5), Vector3.new(-1.5, 1,-1.5), Vector3.new(-1.5,-1,-1.5)} local R ={{1,
+     2},{3, 4},{5, 6},{7, 8},{1, 3},{1, 5},{5, 7},{7, 3},{2, 4},{2, 6},{6, 8},{8, 4}} local S ={Neck ={'NeckTop',
+     'NeckBase'}, LeftClavicle ={'NeckBase', 'LeftShoulder'}, RightClavicle ={'NeckBase', 'RightShoulder'},
+     Spine ={'NeckBase', 'Waist'}, Tailbone ={'Waist', 'Pelvis'}, Hips ={'LeftHip', 'RightHip'}} local T ={NeckTop ={Part = 'Head',
+     Attachment = 'NeckRigAttachment'}, NeckBase ={Part = 'UpperTorso', Attachment = 'NeckRigAttachment'},
+     Waist ={Part = 'UpperTorso', Attachment = 'WaistRigAttachment'}} local U ={NeckTop ={Part = 'Head', Y =-0.5},
+     NeckBase ={Part = 'Torso', Y = 0.5}, Waist ={Part = 'Torso', Y =-0.25}} for V, W in{'Left', 'Right'} do
+         S[`{W}UpperArm`]={`{W}Shoulder`, `{W}Elbow`} S[`{W}Forearm`]={`{W}Elbow`, `{W}Hand`} S[`{W}Thigh`]={`{W}Hip`,
+         `{W}Knee`} S[`{W}Shin`]={`{W}Knee`, `{W}Ankle`} S[`{W}Foot`]={`{W}Ankle`, `{W}Toe`} T[`{W}Shoulder`]={Part = `{W}UpperArm`,
+         Attachment = `{W}ShoulderRigAttachment`} T[`{W}Elbow`]={Part = `{W}LowerArm`, Attachment = `{W}ElbowRigAttachment`} T[`{W}Hand`]={Part = `{W}Hand`,
+         Y = 0} T[`{W}Hip`]={Part = `{W}UpperLeg`, Attachment = `{W}HipRigAttachment`} T[`{W}Knee`]={Part = `{W}LowerLeg`,
+         Attachment = `{W}KneeRigAttachment`} T[`{W}Ankle`]={Part = `{W}Foot`, Attachment = `{W}AnkleRigAttachment`} T[`{W}Toe`]={Part = `{W}Foot`,
+         Y =-0.5, Z =-0.5} U[`{W}Shoulder`]={Part = `{W} Arm`, Y = 0.5} U[`{W}Elbow`]={Part = `{W} Arm`, Y = 0} U[`{W}Hand`]={Part = `{W} Arm`,
+         Y =-0.5} U[`{W}Hip`]={Part = `{W} Leg`, Y = 0.5} U[`{W}Knee`]={Part = `{W} Leg`, Y = 0} U[`{W}Ankle`]={Part = `{W} Leg`,
+         Y =-0.5} U[`{W}Toe`]={Part = `{W} Leg`, Y =-0.5, Z =-0.5}
+     end
+     local V = RaycastParams.new() V.FilterType = Enum.RaycastFilterType.Exclude V.RespectCanCollide = true local function RebuildHighlightSet() table.clear(dP) dQ = false if dr then
+         for W, X in dr.ListEnabled do
+             local Y = string.lower(X) if Y ~= ''then
+                 dP[Y]= true dQ = true
+             end
+         end
+     end
+     table.clear(dZ)
+ end
+ local function RebuildInventorySet() table.clear(dR) dS = false if dp then
+     for W, X in dp.ListEnabled do
+         dR[X]= true dS = true
+     end
+ end
+ end
+ local function IsHighlighted(W) if not dQ then
+     return false
+ end
+ return dP[string.lower(W.Name)]== true or dP[string.lower(W.DisplayName)]== true
+ end
+ local function Shade(W, X) local Y = dM[W]if Y and Y.Expires>X then
+     return Y.Color
+ end
+ local _ local eP = W:GetAttribute'Team'if eP ~= nil then
+     local tostring_13 = tostring(eP) local eR = b7.Controllers.Store:getState().Game.teams if eR then
+         for eS, eT in eR do
+             if tostring(eT.id)== tostring_13 and typeof(eT.color)== 'Color3'then
+                 _ = eT.color break
+             end
+         end
+     end
+ end
+ if not _ then
+     local eQ = W.Team local eR = if W.TeamColor.Name ~= 'White'then
+         W.TeamColor
+     elseif eQ and eQ.TeamColor.Name ~= 'White'then
+         eQ.TeamColor
+     else
+         nil _ = eR and eR.Color or nil
+     end
+     if Y then
+         Y.Expires = X+1 Y.Color = _
+     else
+         dM[W]={Expires = X+1, Color = _}
+     end
+     return _
+ end
+ local function RequestRank(eP) return b7.Controllers.ClientScript:Get'FetchRanks':CallServer{eP}
+ end
+ local function FetchRank(eP) if eJ[eP]~= nil then
+     return
+ end
+ eJ[eP]= ''task.spawn(function() local eQ, eR = pcall(RequestRank, eP.UserId) local eS = eQ and type(eR)== 'table'and eR[1]and eR[1].rankDivision or nil if eP.Parent then
+     local eT = eS and b7.Instances.RankMeta[eS]eJ[eP]= eT and eT.image or''
+end
+
+-- RPBRC/AutoPowerCube
+-- from KingVape
+
+ GetShopId() if not GetShopId then
+     return
+ end
+ local cS = cy and cy.Value or'Both (Legendary First)'local GetCurrency = GetCurrency'emerald'-(cG and cG.Value or0) local GetCurrency_2 = GetCurrency'iron'-(cF and cF.Value or0) local cV if cS == 'Legendary Only'then
+     if GetCurrency >= 2 then
+         cV = 'survival_emerald_anvil'
+    end
+ elseif cS == 'Normal Only'then
+     if GetCurrency_2 >= 50 then
+         cV = 'survival_iron_anvil'
+    end
+ else
+     if GetCurrency >= 2 then
+         cV = 'survival_emerald_anvil'
+    elseif GetCurrency_2 >= 50 then
+         cV = 'survival_iron_anvil'
+    end
+ end
+ if not cV then
+     return
+ end
+ cI = true cJ = os.clock() local cW, cX = pcall(function() return b7.Controllers.ClientScript:Get'BedwarsPurchaseItem':CallServerAsync{itemType = cV,
+ shopId = GetShopId}
+ end
+) if not cW or not cX then
+     cI = false return
+ end
+ if type(cX)== 'table'and type(cX.andThen)== 'function'then
+     cX:andThen(function(cY) if not cY then
+         cI = false
+     end
+ end
+):catch(function() cI = false
+ end
+)
+ end
+ end
+ local function HandleOffer(GetShopId) if not cx or not cx.Enabled then
+     return false
+ end
+ local cS = cs:GetAttribute'SurvivalAnvilOffer'if type(cS)~= 'string'then
+     cK = nil cI = false return false
+ end
+ local GetCurrency, GetCurrency_2 = pcall(ct.JSONDecode, ct, cS) if not GetCurrency or type(GetCurrency_2)~= 'table'or type(GetCurrency_2.cards)~= 'table'or#GetCurrency_2.cards == 0 then
+     return false
+ end
+ if not GetShopId and cK == GetCurrency_2.id and os.clock()-cL<0.6 then
+     return true
+ end
+ local cV, cW = 1,-math.huge for cX = 1,#GetCurrency_2.cards do
+     local ScoreCard = ScoreCard(GetCurrency_2.cards[cX]) if ScoreCard>cW then
+         cW, cV = ScoreCard, cX
+     end
+ end
+ cK = GetCurrency_2.id cL = os.clock() cI = false pcall(function() b7.Controllers.ClientScript:Get'SurvivalAnvilSelect':SendToServer{offerId = GetCurrency_2.id,
+ index = cV-1}
+ end
+) return true
+ end
+ cx = cq.Categories.Inventory:CreateModule{Name = 'AutoPowerCube', Function = function(GetShopId) cH+= 1 cI = false cK = nil if not GetShopId then
+     return
+ end
+ local cS = cH local GetCurrency = cs:FindFirstChildOfClass'PlayerGui'if GetCurrency then
+     local GetCurrency_2 = GetCurrency:FindFirstChild'SurvivalAnvil'if GetCurrency_2 then
+         HidePickerGui(GetCurrency_2)
+     end
+     cx:Clean(GetCurrency.ChildAdded:Connect(function(cV) if cH == cS then
+         HidePickerGui(cV)
+     end
+ end
+))
+ end
+ cx:Clean(cs:GetAttributeChangedSignal'SurvivalAnvilOffer':Connect(function() if cH ~= cS or not cx.Enabled then
+     return
+ end
+ if cs:GetAttribute'SurvivalAnvilOffer'== nil then
+     cK = nil cI = false task.defer(TryBuy)
+ else
+     HandleOffer(false)
+ end
+ end
+)) cx:Clean(b7.Events.InventoryChanged:Connect(function() if cH ~= cS or not cx.Enabled or cu:GetAttribute'GameType'~= 'survival'then
+     return
+ end
+ if cs:GetAttribute'SurvivalAnvilOffer'== nil and not cI then
+     task.defer(TryBuy)
+ end
+ end
+)) if not HandleOffer(true) then
+     task.defer(TryBuy)
+ end
+ task.spawn(function() while cx.Enabled and cH == cS do
+     if cu:GetAttribute'GameType'~= 'survival'then
+         task.wait(0.5) continue
+     end
+     if cs:GetAttribute'SurvivalAnvilOffer'~= nil then
+         if os.clock()-cL >= 0.6 then
+             HandleOffer(true)
+         end
+     else
+         if cI and os.clock()-cJ >= 0.6 then
+             cI = false
+         end
+         TryBuy()
+     end
+     task.wait(0.1)
+ end
+ end
+)
+ end
+, Tooltip = 'Instantly buys & spins Power Cubes in Penguin Survival using your priority'} cy = cx:CreateDropdown{Name = 'Cube Type',
+ List ={'Both (Legendary First)', 'Legendary Only', 'Normal Only'}, Default = 'Both (Legendary First)',
+ Tooltip = 'Which Power Cubes to buy automatically'} cz = cx:CreateDropdown{Name = 'Priority', List ={'Balanced (Meta)',
+ 'Damage / Sword', 'Tank / Survive', 'Speed / Mobility', 'Projectile / Ranged', 'Highest Rarity', 'Enchants & Weapons',
+ 'Economy (Iron)'}, Default = 'Balanced (Meta)', Tooltip = 'Card selection priority when spinning cubes'} cA = cx:CreateToggle{Name = 'Auto Buy',
+ Default = true, Tooltip = 'Automatically buy cubes near the Item Shop (turn off to only auto-pick manual buys)'} cB = cx:CreateToggle{Name = 'Always Pick Legendary',
+ Default = true, Tooltip = 'Always pick any Legendary card regardless of stat priority'} cC = cx:CreateToggle{Name = 'Always Pick Perm Enchants',
+ Default = true, Tooltip = 'Always pick permanent Epic/Legendary enchants (skips temporary Rare enchants)'} cD = cx:CreateToggle{Name = 'Always Pick Weapons',
+ Default = true, Tooltip = 'Always pick allowed permanent special/mythic weapons'} cWAll = cx:CreateToggle{Name = 'Skip All Weapons',
+ Default = false, Tooltip = 'Never pick any weapon card (keeps your current weapon & focuses only on stats/enchants)'} cWFilt = cx:CreateToggle{Name = 'Weapon Filter',
+ Default = false, Function = function(cR) for cS, cT in cWT do
+     if cT and cT.Object then
+         cT.Object.Visible = cR
+     end
+ end
+ end
+, Tooltip = 'Show individual weapon toggles (turn OFF any weapon to never pick it)'} for cR, cS in{{'mythic_scythe',
+ 'Pick Mythic Scythe', true},{'mythic_dagger', 'Pick Mythic Dagger', true},{'mythic_great_hammer', 'Pick Great Hammer',
+ false},{'mythic_gauntlets', 'Pick Mythic Gauntlets', true},{'orions_belt_bow', 'Pick Orions Belt Bow',
+ true},{'rocket_launcher', 'Pick Rocket Launcher', true},{'carrot_cannon', 'Pick Carrot Cannon', true},
+{'web_launcher', 'Pick Web Launcher', true}} do
+     cWT[cS[1]]= cx:CreateToggle{Name = cS[2], Default = cS[3], Darker = true, Visible = false, Tooltip = `Allow picking {cS[2]} (turn OFF to skip it even if Legendary)`}
+ end
+ cE = cx:CreateToggle{Name = 'Hide Picker UI', Default = true, Tooltip = 'Hides the SurvivalAnvil popup while spinning so it never blocks your screen'} cF = cx:CreateSlider{Name = 'Keep Iron',
+ Min = 0, Max = 500, Default = 0, Tooltip = 'Keep at least this much Iron in your inventory'} cG = cx:CreateSlider{Name = 'Keep Emeralds',
+ Min = 0, Max = 50, Default = 0, Tooltip = 'Keep at least this much Emeralds in your inventory'}
+ end
+) if cq then
+     K.AutoPowerCube = cr
+ else
+     warn([[[RPBRC] games/bedwars/main/options/Inventory/AutoPowerCube failed to load: ]].. tostring(cr))
+ end
+ end
+ do
+     local cq, cr = pcall(function() local cq = av.RPBRC local cr = K.Services local cs = cr.Players.LocalPlayer local ct local cu,
+     cv, cw, cx, cy local cz = `{cs.Name}_personal`local cA = 0 local cB ={} local cC ={} local function GetPart(cD) local cE = cB[cD]if cE and cE.Parent then
+         return cE
+     end
+     local cF = if cD:IsA'BasePart'then
+         cD
+     elseif cD:IsA'Model'then
+         cD.PrimaryPart or cD:FindFirstChildWhichIsA('BasePart', true)
+     else
+         nil if cF then
+             cB[cD]= cF
+         end
+         return cF
+     end
+     local function Nearest(cD, cE, cF) local cG, cH = if cF == math.huge then
+         math.huge
+     else
+         cF*cF for cI, cJ in cD do
+             local GetPart = GetPart(cJ) if GetPart then
+                 local cL = GetPart.Position-cE local cN = cL:Dot(cL) if cN <= cG then
+                     cH, cG = cJ, cN
+                 end
+             end
+         end
+         return cH
+     end
+     local function CallGiveItem(cD, cE, cF) cD:CallServer(cE, cF)
+ end
+ ct = cq.Categories.Inventory:CreateModule{Name = 'AutoChestSplit', Function = function(cD) cA+= 1 if not cD then
+     table.clear(cB) return
+ end
+ local cE = cA local cF = aV('personal-chest', ct) local cG = aV('team-crate', ct) local cH = b7.Controllers.AppController local cI = 0 repeat
+     local cJ = aT.Alive and aT.RootPart.Position or nil local tick_52 = tick() if cJ and b7.Storage.MatchState ~= 0 and tick_52 >= cI and#cu.ListEnabled>0 then
+         local cL = cH:isAppOpen'BedwarsItemShopApp'== true or cH:isAppOpen'TeamUpgradeApp'== true or cH:isAppOpen'ChestApp'== true if not cL and Nearest(cF,
+         cJ, cv.Value) then
+             local PlayerGui_7 = cs:FindFirstChildOfClass'PlayerGui'local cO = PlayerGui_7 and PlayerGui_7:FindFirstChild'PrivateInventory'local cP = cO and cO:FindFirstChild(cz) or nil if not cP then
+                 local cQ = cr.ReplicatedStorage:FindFirstChild'Inventories'cP = cQ and cQ:FindFirstChild(cz) or nil
+             end
+             local cQ = cP ~= nil if cQ and cx.Enabled then
+                 local Nearest = Nearest(cG, cJ, math.huge) cQ = Nearest ~= nil and tostring(Nearest:GetAttribute'Team')~= tostring(cs:GetAttribute'Team')
+             end
+             if cQ and cP then
+                 cI = tick_52+cy.Value table.clear(cC) for cR, cS in b7.Storage.Inventory.inventory.items or{} do
+                     if not cC[cS.itemType]then
+                         cC[cS.itemType]= cS
+                     end
+                 end
+                 local cR = b7.Controllers.ClientScript:GetNamespace'Inventory':Get'ChestGiveItem'local cS = cw.Value for cT,
+                 cU in cu.ListEnabled do
+                     local cV = cC[cU]if cV and cV.tool and(cV.amount or1)>= cS then
+                         task.spawn(pcall, CallGiveItem, cR, cP, cV.tool)
+                     end
+                 end
+             end
+         end
+     end
+     task.wait(0.1)
+ until not ct.Enabled or cA ~= cE
+ end
+, Tooltip = [[Puts your split items into your personal chest as soon as you stand at one]]} cu = ct:CreateTextList{Name = 'Items',
+ Default ={'diamond', 'emerald'}, Tooltip = 'Which items count as the split, by item id'} cv = ct:CreateSlider{Name = 'Range',
+ Min = 1, Max = 18, Default = 18, Suffix = function(cD) return cD == 1 and'stud'or'studs'
+end
 } cB = cx:CreateSlider{Name = 'Break delay', Min = 0, Max = 0.3, Default = 0.25, Decimal = 100, Suffix = 's',
  Tooltip = 'Wait after each hit before the next one'} cC = cx:CreateSlider{Name = 'Update rate', Min = 1,
  Max = 120, Default = 60, Suffix = 'hz', Visible = false, Tooltip = 'How many times a second Nuker looks for blocks'} cz = cx:CreateToggle{Name = 'Closest to crosshair',
@@ -63012,7 +64756,7 @@ Turn off to keep them out of recordings]]} cO = cx:CreateDropdown{Name = 'Animat
 ['World/BedAssist']= K.BedAssist,['World/BedProtector']= K.BedProtector,['World/Block-In']= K.BlockIn,
 ['World/ChestSteal']= K.ChestSteal,['World/CrosshairPlace']= K.CrosshairPlace,['World/FastProxPrompt']= K.FastProxPrompt,
 ['World/Freecam']= K.Freecam,['World/KitSpy']= K.KitSpy,['World/Nuker']= K.Nuker,['World/PhaseMine']= K.PhaseMine,
-['World/PhasePlace']= K.PhasePlace,['World/PromptExtender']= K.PromptExtender} return b6
+['World/PhasePlace']= K.PhasePlace,['World/PromptExtender']= K.PromptExtender,['World/FastPlace']= K.FastPlace,['Blatant/KrystalSpeed']= K.KrystalSpeed,['Blatant/ZephyrBoost']= K.ZephyrBoost,['Render/ChestESP']= K.ChestESP,['Render/PotESP']= K.PotESP,['Render/ESPFarmer']= K.ESPFarmer,['Inventory/AutoPowerCube']= K.AutoPowerCube} return b6
  end
 )() shared.RPBRCModules['games/bedwars/main/init.luau']= K.Data2 shared.BundleStart, shared.BundleFrame = nil,
  nil local bV = K.Now if not game:IsLoaded() then

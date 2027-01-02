@@ -3,7 +3,6 @@ dropdown/profile.txt
 dropdown/profiles/default.json
 games/bedwars.luau
 init.lua
-kitskins.pack
 main.lua
 preset.json
 ui/assets/dropdown/add.png
